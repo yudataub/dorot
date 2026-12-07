@@ -1,0 +1,455 @@
+<!doctype html>
+<!-- kt-generated: catalog-kit/build_dorot_game.py | 3cfb1998945ccdca | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
+<html lang="he" dir="rtl"><head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מי לפני מי? – גדולי דורנו | הקול החמישי</title>
+<meta name="description" content="משחק לילדים על גדולי ישראל מהשואה ועד היום: מסדרים אותם לפי הזמן, ומגלים מה היה התפקיד של כל אחד – ראש ישיבה, רב ראשי, פוסק, מקובל או מחנך. שישה שלבים, נקודות, צלילים ומחמאות.">
+<meta property="og:title" content="מי לפני מי? – גדולי דורנו, מהשואה ועד היום">
+<meta property="og:description" content="מי קדם למי, ומה היה התפקיד של כל אחד? מהחזון איש ועד הרב עובדיה יוסף – שישה שלבים, נקודות ומחמאות.">
+<meta property="og:locale" content="he_IL">
+<link rel="canonical" href="https://www.kol-toda.co.il/dorot/doreinu/">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf8ee;--card:#fff;--ink:#1f2433;--muted:#6b7280;--line:#e9e1cf;
+  --zugot:#0f766e;--tannaim:#1d4ed8;--amoraim:#7c3aed;--ok:#16a34a;--bad:#dc2626;--gold:#f59e0b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background-attachment:fixed;background-color:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:17px;line-height:1.5;
+  background-image:radial-gradient(circle at 10% 0%,#fde68a55 0,transparent 40%),radial-gradient(circle at 100% 30%,#c7d2fe55 0,transparent 40%)}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+header.top h1{font-size:1.25rem;margin:0;flex:1;font-weight:900}
+.pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.pill.score{border-color:var(--gold);color:#92400e}
+.iconbtn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-size:1.1rem}
+.screen{display:none}.screen.on{display:block}
+
+/* start */
+.heroimg{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:24px 24px 0 0;margin-bottom:-8px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 10px 30px #4338ca33}
+.hero h2{font-size:2rem;margin:0 0 6px;font-weight:900}
+.hero p{margin:0 auto;max-width:520px;opacity:.95}
+.namebox{margin:16px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.namebox input{font:inherit;font-size:1.05rem;padding:10px 14px;border-radius:14px;border:0;min-width:0;width:220px;text-align:center}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.legend span{border-radius:999px;padding:3px 12px;color:#fff;font-weight:700;font-size:.9rem}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:18px}
+.lv{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:right;position:relative;transition:transform .15s,box-shadow .15s}
+.lv:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 20px #0001}
+.lv:disabled{opacity:.5;cursor:not-allowed}
+.lv b{display:block;font-size:1.08rem}
+.lv small{color:var(--muted);display:block}
+.lv .stars{font-size:1.2rem;letter-spacing:2px;margin-top:4px}
+.lv .num{position:absolute;left:12px;top:10px;font-weight:900;color:#c7c2b6;font-size:1.6rem}
+
+/* game */
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ghead h2{margin:0;font-size:1.2rem}
+.progress{height:10px;background:#eee7d6;border-radius:99px;overflow:hidden;margin:8px 0 12px}
+.progress div{height:100%;background:linear-gradient(90deg,#f59e0b,#16a34a);width:0;transition:width .4s}
+.task{background:#fff;border:2px dashed #e0d6bf;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-weight:700;text-align:center}
+.board{display:flex;gap:10px;align-items:stretch}
+.arrow{width:34px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:.75rem;font-weight:800;color:var(--muted);padding:4px 0}
+.arrow .line{flex:1;width:6px;border-radius:9px;background:linear-gradient(#fbbf24,#7c3aed);margin:4px 0;position:relative}
+.arrow .line::after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top-color:#7c3aed}
+.slots{flex:1;display:flex;flex-direction:column;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;min-height:58px;border-radius:16px;border:2px dashed #d6ccb4;background:#fffdf7;padding:6px 8px;transition:background .2s,border-color .2s}
+.slot .no{width:32px;height:32px;flex:none;border-radius:50%;background:#efe7d3;display:grid;place-items:center;font-weight:900}
+.slot.filled{border-style:solid;border-color:#cbbf9f;background:#fff}
+.slot.good{border-color:var(--ok);background:#ecfdf3}
+.slot.good .no{background:var(--ok);color:#fff}
+.slot.wrong{border-color:var(--bad);background:#fef2f2;animation:shake .45s}
+.slot .ph{color:#b6ab92;font-weight:700}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.card{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:right;color:inherit;font-size:1.05rem;font-weight:800}
+.badge{font-size:.72rem;font-weight:800;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.e-zugot{background:var(--zugot)}.e-tannaim{background:var(--tannaim)}.e-amoraim{background:var(--amoraim)}.e-rishonim{background:#b45309}.e-acharonim{background:#0e7490}
+.hint{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0;min-height:60px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:1.05rem;font-weight:800;color:var(--ink);
+  box-shadow:0 4px 0 #e6dcc4;transition:transform .12s;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.chip:hover{transform:translateY(-2px)}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #e6dcc4}
+.chip.pop{animation:pop .3s}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:0;border-radius:16px;padding:12px 22px;font-size:1.08rem;font-weight:900;color:#fff;background:#1d4ed8;box-shadow:0 4px 0 #1e3a8a}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1e3a8a}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #166534}
+.btn:disabled,.btn.green:disabled,.btn.light:disabled{background:#d5dae3;color:#7b8494;border-color:#d5dae3;box-shadow:none;cursor:not-allowed;transform:none}
+[hidden]{display:none!important}
+.btn.light{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 #e6dcc4}
+.btn.gold{background:var(--gold);box-shadow:0 4px 0 #b45309}
+.msg{text-align:center;font-weight:900;font-size:1.25rem;min-height:1.9em;margin:10px 0}
+.msg.ok{color:var(--ok)}.msg.bad{color:#b45309}
+.reveal{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.reveal ol{margin:0;padding-inline-start:22px}
+.reveal li{margin:4px 0}
+.reveal li small{color:var(--muted);display:block;font-size:.85rem}
+.reveal a{color:#1d4ed8;font-weight:800}
+.whoq{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;font-size:1.12rem;line-height:1.75}
+.whoq b{display:block;font-size:1.3rem;color:#4338ca;margin-bottom:4px}
+.whoopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.whoopts .chip{width:100%}
+.chip.wrongpick{border-color:var(--bad);background:#fef2f2;opacity:.55;animation:shake .45s}
+.chip.rightpick{border-color:var(--ok);background:#ecfdf3;box-shadow:0 4px 0 #86efac}
+.didyou{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:10px 14px;margin-top:10px;font-size:.98rem}
+.didyou b{color:#92400e}
+
+/* level end */
+.endbox{background:#fff;border-radius:24px;padding:26px 18px;text-align:center;border:3px solid #fde68a;box-shadow:0 10px 30px #f59e0b22}
+.endbox .big{font-size:3rem;letter-spacing:6px}
+.endbox h2{margin:6px 0;font-size:1.7rem;font-weight:900}
+.endbox p{margin:6px 0}
+
+.float{position:fixed;font-weight:900;font-size:1.6rem;color:#16a34a;pointer-events:none;animation:up 1.1s forwards;z-index:50;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+
+.sig{margin:28px 0 10px;background:linear-gradient(135deg,#ecfeff,#eef2ff);border:2px solid #c7d2fe;border-radius:18px;padding:14px 16px;text-align:center;font-size:.95rem}
+.sig a{color:#1d4ed8;font-weight:800}
+.foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:6px}
+@media (max-width:480px){.hero h2{font-size:1.6rem}.card{font-size:.98rem}.chip{font-size:.98rem;padding:8px 11px}.btn{padding:11px 16px}}
+</style>
+<meta property="og:image" content="https://www.kol-toda.co.il/dorot/og/sr-dorot-doreinu-index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.kol-toda.co.il/dorot/doreinu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="הקול החמישי – יהודה טאוב">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.kol-toda.co.il/a.js"></script>
+</head><body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header class="top">
+    <h1>⏳ מי לפני מי?</h1>
+    <span class="pill score" id="scoreP">⭐ 0</span>
+    <button class="iconbtn" id="muteB" title="צלילים" aria-label="הפעלת או השתקת צלילים">🔊</button>
+    <a class="iconbtn" href="../" title="לציר הדורות" aria-label="לציר הדורות" style="text-decoration:none">🗺️</a>
+    <button class="iconbtn" id="homeB" title="לתפריט השלבים" aria-label="לתפריט השלבים">🏠</button>
+  </header>
+
+  <!-- start -->
+  <section class="screen on" id="sStart">
+    <img class="heroimg" src="img/hero.webp" width="1200" height="675" alt="הבבא סאלי עם תלמידיו, הרב גורן תוקע בשופר בכותל, והרב אריה לוין מבקר אסירים">
+    <div class="hero">
+      <h2>מי חי קודם?</h2>
+      <p>אחרי השואה בנו גדולי ישראל מחדש את עולם התורה – בארץ ישראל ובכל העולם: ראשי ישיבות, רבנים ראשיים, פוסקים, מקובלים ומחנכים.<br>בכל סיבוב מקבלים כמה חכמים, ומסדרים אותם <b>מהקדום ביותר עד המאוחר ביותר</b>.</p>
+      <div class="namebox"><input id="nameI" maxlength="20" placeholder="מה השם שלך?" aria-label="השם שלך"></div>
+    </div>
+    <div class="legend">
+      <span class="e-tannaim">🔢 שלבי סידור – מי קדם למי?</span><span class="e-amoraim">🕵️ שלבי "מי אני?" – מה היה התפקיד שלו</span>
+    </div>
+    <div class="levels" id="levels"></div>
+    <p class="foot" id="total"></p>
+  </section>
+
+  <!-- game -->
+  <section class="screen" id="sGame">
+    <div class="ghead"><h2 id="lvT"></h2><span class="pill" id="roundP"></span><span class="pill" id="streakP" hidden></span></div>
+    <div class="progress"><div id="prog"></div></div>
+    <div id="ordUI">
+    <div class="task">לחצו על החכמים לפי הסדר: <b>קודם מי שחי ראשון</b>, ובסוף מי שחי אחרון</div>
+    <div class="board">
+      <div class="arrow" aria-hidden="true"><span>קודם</span><div class="line"></div><span>אחר כך</span></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="pool" id="pool"></div>
+    </div>
+    <div id="whoUI" hidden></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="actions" id="acts">
+      <button class="btn green" id="checkB" disabled>✔ בדיקה</button>
+      <button class="btn light" id="hintB">💡 רמז</button>
+      <button class="btn light" id="clearB">↺ להתחיל מחדש</button>
+    </div>
+    <div id="after"></div>
+  </section>
+
+  <!-- level end -->
+  <section class="screen" id="sEnd"><div class="endbox" id="endbox"></div></section>
+
+  <div class="sig">📚 עוד חומרי לימוד על גדולי ישראל – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/gedolim/" target="_blank" rel="noopener">גדולי ישראל לדורותיהם</a>
+    · <a href="https://www.kol-toda.co.il/dorot/" target="_blank" rel="noopener">ציר הדורות</a><br>
+    המאגר המלא: <a href="https://www.kol-toda.co.il/" target="_blank" rel="noopener">https://www.kol-toda.co.il/</a></div>
+  <p class="foot">הסדר במשחק לפי שנת הלידה, כמו בציר הדורות. בכל סיבוב החכמים רחוקים זה מזה בשנים, וגם נפטרו באותו סדר. התיאורים מתוך ציר הדורות.</p>
+</div>
+
+<script>
+const P = [{"k":"fatiya","n":"הרב יהודה פתייה","e":"dor","t":1859,"d":1942,"l":"מגדולי מקובלי בבל וירושלים, בעל \"מנחת יהודה\" ו\"בית לחם יהודה\".","r":"מגדולי מקובלי בבל וירושלים, בעל \"מנחת יהודה\" ו\"בית לחם יהודה\".","h":"נולד בשנות ה־1850","y":"1859 – 1942","u":"https://www.kol-toda.co.il/gedolim/r/fatiya.html","f":""},{"k":"shkop","n":"רבי שמעון שקופ – בעל שערי יושר","e":"dor","t":1860,"d":1940,"l":"תלמיד רבי חיים מבריסק, ראש ישיבת טלז ואחר כך ישיבת גרודנה. חיבר את \"שערי יושר\".","r":"תלמיד רבי חיים מבריסק, ראש ישיבת טלז ואחר כך ישיבת גרודנה. חיבר את \"שערי יושר\".","h":"נולד בשנות ה־1860","y":"1859 – 1939","u":"https://www.kol-toda.co.il/gedolim/r/shkop.html","f":""},{"k":"chaim-ozer","n":"רבי חיים עוזר גרודזנסקי – בעל אחיעזר","e":"dor","t":1863,"d":1940,"l":"רבה של וילנה ומנהיג יהדות ליטא לפני השואה, בעל שו\"ת \"אחיעזר\".","r":"רבה של וילנה ומנהיג יהדות ליטא לפני השואה, בעל שו\"ת \"אחיעזר\".","h":"נולד בשנות ה־1860","y":"1863 – 1940","u":"https://www.kol-toda.co.il/gedolim/r/chaim-ozer.html","f":""},{"k":"bengis","n":"הרב זליג ראובן בנגיס","e":"dor","t":1864,"d":1953,"l":"רב בליטא, ובירושלים ראב\"ד העדה החרדית.","r":"רב בליטא, ובירושלים ראב\"ד העדה החרדית.","h":"נולד בשנות ה־1860","y":"1864 – 1953","u":"https://www.kol-toda.co.il/gedolim/r/bengis.html","f":""},{"k":"baruch-ber","n":"רבי ברוך בער ליבוביץ – בעל ברכת שמואל","e":"dor","t":1866,"d":1940,"l":"תלמידו המובהק של רבי חיים מבריסק וראש ישיבת קמניץ. חיבר את \"ברכת שמואל\".","r":"תלמידו המובהק של רבי חיים מבריסק וראש ישיבת קמניץ. חיבר את \"ברכת שמואל\".","h":"נולד בשנות ה־1860","y":"1866 – 1939","u":"https://www.kol-toda.co.il/gedolim/r/baruch-ber.html","f":""},{"k":"isser-zalman","n":"רבי איסר זלמן מלצר","e":"dor","t":1870,"d":1954,"l":"ראש ישיבת סלוצק, ובסוף ימיו ראש ישיבת \"עץ חיים\" בירושלים. חיבר את \"אבן האזל\" על הרמב\"ם.","r":"ראש ישיבת סלוצק, ובסוף ימיו ראש ישיבת \"עץ חיים\" בירושלים. חיבר את \"אבן האזל\" על הרמב\"ם.","h":"נולד בשנות ה־1870","y":"1870 – 1953","u":"https://www.kol-toda.co.il/gedolim/r/isser-zalman.html","f":""},{"k":"frank","n":"הרב צבי פסח פרנק","e":"dor","t":1873,"d":1961,"l":"יליד קובנא, רבה של ירושלים במשך עשרות שנים, ובקי גדול בהלכות התלויות בארץ.","r":"יליד קובנא, רבה של ירושלים במשך עשרות שנים, ובקי גדול בהלכות התלויות בארץ.","h":"נולד בשנות ה־1870","y":"1873 – 1960","u":"https://www.kol-toda.co.il/gedolim/r/frank.html","f":""},{"k":"elchanan","n":"רבי אלחנן וסרמן","e":"dor","t":1875,"d":1941,"l":"תלמידו המובהק של החפץ חיים וראש ישיבת ברנוביץ'. חיבר את \"קובץ שיעורים\", ונרצח על קידוש השם בשואה.","r":"תלמידו המובהק של החפץ חיים וראש ישיבת ברנוביץ'. חיבר את \"קובץ שיעורים\", ונרצח על קידוש השם בשואה.","h":"נולד בשנות ה־1870","y":"1875 – 1941","u":"https://www.kol-toda.co.il/gedolim/r/elchanan.html","f":""},{"k":"finkel","n":"רבי אליעזר יהודה פינקל","e":"dor","t":1877,"d":1965,"l":"ראש ישיבת מיר, שהעמיד אותה מחדש בירושלים אחרי השואה.","r":"ראש ישיבת מיר, שהעמיד אותה מחדש בירושלים אחרי השואה.","h":"נולד בשנות ה־1870","y":"1877 – 1965","u":"https://www.kol-toda.co.il/gedolim/r/finkel.html","f":""},{"k":"chazon-ish","n":"החזון איש","e":"dor","t":1879,"d":1954,"l":"רבי אברהם ישעיהו קרליץ, עלה מליטא לבני ברק והיה מגדולי הפוסקים ומנהיגי הדור.","r":"רבי אברהם ישעיהו קרליץ, עלה מליטא לבני ברק והיה מגדולי הפוסקים ומנהיגי הדור.","h":"נולד בשנות ה־1870","y":"1878 – 1953","u":"https://www.kol-toda.co.il/gedolim/r/chazon-ish.html","f":""},{"k":"uziel","n":"הרב עוזיאל","e":"dor","t":1880,"d":1953,"l":"יליד ירושלים, חכם באשי של יפו ותל אביב, ומשנת תרצ\"ט הרב הראשי הספרדי והראשון לציון.","r":"יליד ירושלים, חכם באשי של יפו ותל אביב, ומשנת תרצ\"ט הרב הראשי הספרדי והראשון לציון.","h":"נולד בשנות ה־1880","y":"1880 – 1953","u":"https://www.kol-toda.co.il/gedolim/r/uziel.html","f":""},{"k":"rayatz","n":"הרבי הריי״צ","e":"dor","t":1880,"d":1950,"l":"רבי יוסף יצחק שניאורסון, האדמו\"ר השישי של חב\"ד, שנאבק להחזקת היהדות בברית המועצות.","r":"רבי יוסף יצחק שניאורסון, האדמו\"ר השישי של חב\"ד, שנאבק להחזקת היהדות בברית המועצות.","h":"נולד בשנות ה־1880","y":"1880 – 1950","u":"https://www.kol-toda.co.il/gedolim/r/rayatz.html","f":""},{"k":"charlap","n":"הרב יעקב משה חרל״פ","e":"dor","t":1882,"d":1952,"l":"רבה של שכונת שערי חסד בירושלים, ותלמידו הקרוב של הרב קוק.","r":"רבה של שכונת שערי חסד בירושלים, ותלמידו הקרוב של הרב קוק.","h":"נולד בשנות ה־1880","y":"1882 – 1951","u":"https://www.kol-toda.co.il/gedolim/r/charlap.html","f":""},{"k":"baal-hasulam","n":"בעל הסולם – הרב יהודה אשלג","e":"dor","t":1885,"d":1955,"l":"מקובל, עלה מפולין לירושלים. חיבר את פירוש \"הסולם\" על הזוהר.","r":"מקובל, עלה מפולין לירושלים. חיבר את פירוש \"הסולם\" על הזוהר.","h":"נולד בשנות ה־1880","y":"1884 – 1954","u":"https://www.kol-toda.co.il/dorot/p/baal-hasulam.html","f":""},{"k":"levenstein","n":"המשגיח רבי יחזקאל לוינשטיין","e":"dor","t":1885,"d":1974,"l":"משגיח ישיבת מיר, שגלתה בשואה לשנגחאי, ואחר כך משגיח ישיבת פוניבז'. שיחותיו בספר \"אור יחזקאל\".","r":"משגיח ישיבת מיר, שגלתה בשואה לשנגחאי, ואחר כך משגיח ישיבת פוניבז'. שיחותיו בספר \"אור יחזקאל\".","h":"נולד בשנות ה־1880","y":"1885 – 1974","u":"https://www.kol-toda.co.il/gedolim/r/levenstein.html","f":""},{"k":"aryeh-levin","n":"הרב אריה לוין","e":"dor","t":1885,"d":1969,"l":"\"הצדיק הירושלמי\" ו\"רב האסירים\", שביקר בכל שבת את אסירי המחתרות.","r":"\"הצדיק הירושלמי\" ו\"רב האסירים\", שביקר בכל שבת את אסירי המחתרות.","h":"נולד בשנות ה־1880","y":"1885 – 1969","u":"https://www.kol-toda.co.il/gedolim/r/aryeh-levin.html","f":""},{"k":"teichtal","n":"הרב יששכר שלמה טייכטל","e":"dor","t":1885,"d":1945,"l":"רב בפישטיאן שבסלובקיה, שכתב בזמן השואה את \"אם הבנים שמחה\" על אהבת ארץ ישראל. נספה בשואה.","r":"רב בפישטיאן שבסלובקיה, שכתב בזמן השואה את \"אם הבנים שמחה\" על אהבת ארץ ישראל. נספה בשואה.","h":"נולד בשנות ה־1880","y":"1885 – 1945","u":"https://www.kol-toda.co.il/gedolim/r/teichtal.html","f":""},{"k":"unterman","n":"הרב איסר יהודה אונטרמן","e":"dor","t":1886,"d":1976,"l":"רבה של ליברפול ושל תל אביב, ומשנת תשכ\"ד הרב הראשי האשכנזי לישראל.","r":"רבה של ליברפול ושל תל אביב, ומשנת תשכ\"ד הרב הראשי האשכנזי לישראל.","h":"נולד בשנות ה־1880","y":"1886 – 1976","u":"https://www.kol-toda.co.il/gedolim/r/unterman.html","f":""},{"k":"hanazir","n":"הרב הנזיר – הרב דוד כהן","e":"dor","t":1887,"d":1972,"l":"תלמידו של הרב קוק ועורך ספרו \"אורות הקודש\". קיבל על עצמו נזירות וחיבר את \"קול הנבואה\".","r":"תלמידו של הרב קוק ועורך ספרו \"אורות הקודש\". קיבל על עצמו נזירות וחיבר את \"קול הנבואה\".","h":"נולד בשנות ה־1880","y":"1887 – 1972","u":"https://www.kol-toda.co.il/gedolim/r/hanazir.html","f":""},{"k":"kahaneman","n":"הרב יוסף שלמה כהנמן","e":"dor","t":1888,"d":1969,"l":"\"הגאון מפוניבז'\", תלמיד רבי שמעון שקופ, שהקים מחדש את ישיבת פוניבז' בבני ברק.","r":"\"הגאון מפוניבז'\", תלמיד רבי שמעון שקופ, שהקים מחדש את ישיבת פוניבז' בבני ברק.","h":"נולד בשנות ה־1880","y":"1888 – 1969","u":"https://www.kol-toda.co.il/gedolim/r/kahaneman.html","f":""},{"k":"piaseczno","n":"האדמו״ר מפיאסצנה","e":"dor","t":1889,"d":1944,"l":"רבי קלונימוס קלמיש שפירא, מחנך חסידי בוורשה, שלימד וחיזק את היהודים בגטו ונרצח בשואה.","r":"רבי קלונימוס קלמיש שפירא, מחנך חסידי בוורשה, שלימד וחיזק את היהודים בגטו ונרצח בשואה.","h":"נולד בשנות ה־1880","y":"1889 – 1943","u":"https://www.kol-toda.co.il/gedolim/r/piaseczno.html","f":""},{"k":"herzog","n":"הרב הרצוג","e":"dor","t":1889,"d":1959,"l":"נולד בפולין וגדל בלונדון, היה הרב הראשי של אירלנד, ואחרי הרב קוק הרב הראשי האשכנזי של ארץ ישראל.","r":"נולד בפולין וגדל בלונדון, היה הרב הראשי של אירלנד, ואחרי הרב קוק הרב הראשי האשכנזי של ארץ ישראל.","h":"נולד בשנות ה־1880","y":"1888 – 1959","u":"https://www.kol-toda.co.il/gedolim/r/herzog.html","f":""},{"k":"baba-sali","n":"הבבא סאלי","e":"dor","t":1890,"d":1984,"l":"רבי ישראל אבוחצירא, מקובל וצדיק ממרוקו, נכד רבי יעקב אבוחצירא, ובסוף ימיו בנתיבות.","r":"רבי ישראל אבוחצירא, מקובל וצדיק ממרוקו, נכד רבי יעקב אבוחצירא, ובסוף ימיו בנתיבות.","h":"נולד בשנות ה־1890","y":"1889 – 1984","u":"https://www.kol-toda.co.il/gedolim/r/baba-sali.html","f":""},{"k":"tzvi-yehuda","n":"הרצי״ה קוק","e":"dor","t":1891,"d":1982,"l":"בנו של הרב קוק וראש ישיבת מרכז הרב, שהמשיך את דרכו של אביו.","r":"בנו של הרב קוק וראש ישיבת מרכז הרב, שהמשיך את דרכו של אביו.","h":"נולד בשנות ה־1890","y":"1891 – 1982","u":"https://www.kol-toda.co.il/gedolim/r/tzvi-yehuda.html","f":""},{"k":"kamenetsky","n":"רבי יעקב קמנצקי","e":"dor","t":1891,"d":1986,"l":"רבה של צית'בין, ובאמריקה ראש ישיבת \"תורה ודעת\" ומגדולי מנהיגי היהדות שם.","r":"רבה של צית'בין, ובאמריקה ראש ישיבת \"תורה ודעת\" ומגדולי מנהיגי היהדות שם.","h":"נולד בשנות ה־1890","y":"1891 – 1986","u":"https://www.kol-toda.co.il/dorot/p/kamenetsky.html","f":""},{"k":"dessler","n":"הרב אליהו דסלר","e":"dor","t":1892,"d":1954,"l":"גאון המוסר, משגיח ישיבת פוניבז'. מחבר \"מכתב מאליהו\".","r":"גאון המוסר, משגיח ישיבת פוניבז'. מחבר \"מכתב מאליהו\".","h":"נולד בשנות ה־1890","y":"1892 – 1953","u":"https://www.kol-toda.co.il/gedolim/r/dessler.html","f":""},{"k":"mashash","n":"הרב יוסף משאש","e":"dor","t":1892,"d":1974,"l":"מגדולי חכמי מרוקו ורבה של תלמסן, ובסוף ימיו רבה של חיפה.","r":"מגדולי חכמי מרוקו ורבה של תלמסן, ובסוף ימיו רבה של חיפה.","h":"נולד בשנות ה־1890","y":"1892 – 1974","u":"https://www.kol-toda.co.il/gedolim/r/mashash.html","f":""},{"k":"kotler","n":"רבי אהרן קוטלר","e":"dor","t":1892,"d":1963,"l":"ראש ישיבת קלצק, ובאמריקה ייסד את ישיבת לייקווד. תורתו בספר \"משנת רבי אהרן\".","r":"ראש ישיבת קלצק, ובאמריקה ייסד את ישיבת לייקווד. תורתו בספר \"משנת רבי אהרן\".","h":"נולד בשנות ה־1890","y":"1892 – 1962","u":"https://www.kol-toda.co.il/gedolim/r/kotler.html","f":""},{"k":"feinstein","n":"רבי משה פיינשטיין","e":"dor","t":1895,"d":1986,"l":"יליד רוסיה, ראש ישיבת \"תפארת ירושלים\" בניו יורק וגדול פוסקי ההלכה באמריקה. חיבר את \"אגרות משה\".","r":"יליד רוסיה, ראש ישיבת \"תפארת ירושלים\" בניו יורק וגדול פוסקי ההלכה באמריקה. חיבר את \"אגרות משה\".","h":"נולד בשנות ה־1890","y":"1895 – 1986","u":"https://www.kol-toda.co.il/gedolim/r/feinstein.html","f":""},{"k":"nisim","n":"הרב יצחק נסים","e":"dor","t":1896,"d":1981,"l":"נולד בבגדאד ועלה לירושלים. הרב הראשי הספרדי והראשון לציון.","r":"נולד בבגדאד ועלה לירושלים. הרב הראשי הספרדי והראשון לציון.","h":"נולד בשנות ה־1890","y":"1895 – 1981","u":"https://www.kol-toda.co.il/gedolim/r/nisim.html","f":""},{"k":"attia","n":"הרב מרדכי עטיה","e":"dor","t":1896,"d":1978,"l":"מגדולי המקובלים בירושלים.","r":"מגדולי המקובלים בירושלים.","h":"נולד בשנות ה־1890","y":"1895 – 1978","u":"https://www.kol-toda.co.il/gedolim/r/attia.html","f":""},{"k":"steipler","n":"הסטייפלר","e":"dor","t":1899,"d":1985,"l":"רבי יעקב ישראל קניבסקי, גיסו של החזון איש. חיבר את \"קהילות יעקב\" על הש\"ס.","r":"רבי יעקב ישראל קניבסקי, גיסו של החזון איש. חיבר את \"קהילות יעקב\" על הש\"ס.","h":"נולד בשנות ה־1890","y":"1899 – 1985","u":"https://www.kol-toda.co.il/gedolim/r/steipler.html","f":""},{"k":"shach","n":"הרב אלעזר מנחם שך","e":"dor","t":1899,"d":2002,"l":"ראש ישיבת פוניבז' בבני ברק ומנהיג היהדות החרדית הליטאית. חיבר את \"אבי עזרי\" על הרמב\"ם.","r":"ראש ישיבת פוניבז' בבני ברק ומנהיג היהדות החרדית הליטאית. חיבר את \"אבי עזרי\" על הרמב\"ם.","h":"נולד בשנות ה־1890","y":"1899 – 2001","u":"https://www.kol-toda.co.il/gedolim/r/shach.html","f":""},{"k":"kaduri","n":"הרב יצחק כדורי","e":"dor","t":1899,"d":2006,"l":"\"זקן המקובלים\", עלה מבגדאד לירושלים ועמד בראש ישיבת המקובלים \"נחלת יצחק\".","r":"\"זקן המקובלים\", עלה מבגדאד לירושלים ועמד בראש ישיבת המקובלים \"נחלת יצחק\".","h":"נולד בשנות ה־1890","y":"1898 – 2006","u":"https://www.kol-toda.co.il/gedolim/r/kaduri.html","f":""},{"k":"moutzafi","n":"הרב סלמאן מוצפי","e":"dor","t":1900,"d":1975,"l":"מקובל גדול בירושלים, שמעשיו מסופרים בספר \"עולמו של צדיק\".","r":"מקובל גדול בירושלים, שמעשיו מסופרים בספר \"עולמו של צדיק\".","h":"נולד בשנות ה־1900","y":"1900 – 1974","u":"https://www.kol-toda.co.il/gedolim/r/moutzafi.html","f":""},{"k":"lubavitch","n":"הרבי מלובביץ'","e":"dor","t":1902,"d":1994,"l":"רבי מנחם מענדל שניאורסון, האדמו\"ר השביעי של חב\"ד, ששלח שלוחים לכל העולם.","r":"רבי מנחם מענדל שניאורסון, האדמו\"ר השביעי של חב\"ד, ששלח שלוחים לכל העולם.","h":"נולד בשנות ה־1900","y":"1902 – 1994","u":"https://www.kol-toda.co.il/gedolim/r/lubavitch.html","f":""},{"k":"shmuelevitz","n":"רבי חיים שמואלביץ","e":"dor","t":1903,"d":1979,"l":"ראש ישיבת מיר בשנגחאי ובירושלים. שיחותיו בספר \"שיחות מוסר\".","r":"ראש ישיבת מיר בשנגחאי ובירושלים. שיחותיו בספר \"שיחות מוסר\".","h":"נולד בשנות ה־1900","y":"1902 – 1979","u":"https://www.kol-toda.co.il/gedolim/r/shmuelevitz.html","f":""},{"k":"nechama-leibowitz","n":"נחמה ליבוביץ","e":"dor","t":1905,"d":1997,"l":"מורה לתנ\"ך, שבגיליונותיה לימדה דורות של תלמידים לעיין במפרשים.","r":"מורה לתנ\"ך, שבגיליונותיה לימדה דורות של תלמידים לעיין במפרשים.","h":"נולד בשנות ה־1900","y":"1905 – 1997","u":"https://www.kol-toda.co.il/gedolim/r/nechama-leibowitz.html","f":""},{"k":"yisraeli","n":"הרב שאול ישראלי","e":"dor","t":1909,"d":1995,"l":"רבה של כפר הרא\"ה, דיין בבית הדין הרבני הגדול וראש ישיבה במרכז הרב.","r":"רבה של כפר הרא\"ה, דיין בבית הדין הרבני הגדול וראש ישיבה במרכז הרב.","h":"נולד בשנות ה־1900","y":"1909 – 1995","u":"https://www.kol-toda.co.il/gedolim/r/yisraeli.html","f":""},{"k":"shalom-mashash","n":"הרב שלום משאש","e":"dor","t":1909,"d":2003,"l":"הרב הראשי של מרוקו, ואחר כך הרב הראשי הספרדי של ירושלים. חיבר את \"תבואות שמש\".","r":"הרב הראשי של מרוקו, ואחר כך הרב הראשי הספרדי של ירושלים. חיבר את \"תבואות שמש\".","h":"נולד בשנות ה־1900","y":"1909 – 2003","u":"https://www.kol-toda.co.il/gedolim/r/shalom-mashash.html","f":""},{"k":"tzadka","n":"הרב יהודה צדקה","e":"dor","t":1910,"d":1992,"l":"ראש ישיבת \"פורת יוסף\" כעשרים שנה. גדולי חכמי הספרדים בדור שאחריו היו תלמידיו.","r":"ראש ישיבת \"פורת יוסף\" כעשרים שנה. גדולי חכמי הספרדים בדור שאחריו היו תלמידיו.","h":"נולד בשנות ה־1910","y":"1910 – 1991","u":"https://www.kol-toda.co.il/gedolim/r/tzadka.html","f":""},{"k":"elyashiv","n":"הרב יוסף שלום אלישיב","e":"dor","t":1910,"d":2012,"l":"יליד ליטא, נכד בעל \"לשם שבו ואחלמה\" וחתן הרב אריה לוין. דיין ומגדולי פוסקי הדור.","r":"יליד ליטא, נכד בעל \"לשם שבו ואחלמה\" וחתן הרב אריה לוין. דיין ומגדולי פוסקי הדור.","h":"נולד בשנות ה־1910","y":"1910 – 2012","u":"https://www.kol-toda.co.il/gedolim/r/elyashiv.html","f":""},{"k":"shlomo-zalman","n":"הרב שלמה זלמן אויערבך","e":"dor","t":1910,"d":1995,"l":"יליד ירושלים, ראש ישיבת \"קול תורה\" ומגדולי הפוסקים. חיבר את \"מנחת שלמה\".","r":"יליד ירושלים, ראש ישיבת \"קול תורה\" ומגדולי הפוסקים. חיבר את \"מנחת שלמה\".","h":"נולד בשנות ה־1910","y":"1910 – 1995","u":"https://www.kol-toda.co.il/gedolim/r/shlomo-zalman.html","f":""},{"k":"avraham-shapira","n":"הרב אברהם שפירא","e":"dor","t":1911,"d":2008,"l":"יליד ירושלים, הרב הראשי האשכנזי לישראל וראש ישיבת מרכז הרב.","r":"יליד ירושלים, הרב הראשי האשכנזי לישראל וראש ישיבת מרכז הרב.","h":"נולד בשנות ה־1910","y":"1911 – 2007","u":"https://www.kol-toda.co.il/gedolim/r/avraham-shapira.html","f":""},{"k":"shvadron","n":"הרב שלום שבדרון","e":"dor","t":1912,"d":1998,"l":"\"המגיד הירושלמי\", דרשן שדרשותיו על אמונה ותשובה ריגשו רבים.","r":"\"המגיד הירושלמי\", דרשן שדרשותיו על אמונה ותשובה ריגשו רבים.","h":"נולד בשנות ה־1910","y":"1912 – 1997","u":"https://www.kol-toda.co.il/gedolim/r/shvadron.html","f":""},{"k":"neria","n":"הרב משה צבי נריה","e":"dor","t":1913,"d":1996,"l":"תלמיד הרב קוק, שייסד את ישיבת בני עקיבא הראשונה בכפר הרא\"ה.","r":"תלמיד הרב קוק, שייסד את ישיבת בני עקיבא הראשונה בכפר הרא\"ה.","h":"נולד בשנות ה־1910","y":"1913 – 1995","u":"https://www.kol-toda.co.il/gedolim/r/neria.html","f":""},{"k":"wosner","n":"הרב שמואל הלוי ואזנר – בעל שבט הלוי","e":"dor","t":1913,"d":2015,"l":"נולד בווינה ולמד אצל רבי מאיר שפירא בלובלין. רבה של זכרון מאיר בבני ברק, בעל שו\"ת \"שבט הלוי\".","r":"נולד בווינה ולמד אצל רבי מאיר שפירא בלובלין. רבה של זכרון מאיר בבני ברק, בעל שו\"ת \"שבט הלוי\".","h":"נולד בשנות ה־1910","y":"1913 – 2015","u":"https://www.kol-toda.co.il/dorot/p/wosner.html","f":""},{"k":"wolbe","n":"הרב שלמה וולבה","e":"dor","t":1914,"d":2005,"l":"תלמיד רבי ירוחם ממיר, משגיח ישיבת באר יעקב. חיבר את \"עלי שור\".","r":"תלמיד רבי ירוחם ממיר, משגיח ישיבת באר יעקב. חיבר את \"עלי שור\".","h":"נולד בשנות ה־1910","y":"1914 – 2005","u":"https://www.kol-toda.co.il/dorot/p/wolbe.html","f":""},{"k":"steinman","n":"הרב אהרן יהודה לייב שטינמן","e":"dor","t":1915,"d":2018,"l":"ראש ישיבת \"פוניבז' לצעירים\" ומנהיג היהדות החרדית הליטאית בדורנו.","r":"ראש ישיבת \"פוניבז' לצעירים\" ומנהיג היהדות החרדית הליטאית בדורנו.","h":"נולד בשנות ה־1910","y":"1914 – 2017","u":"https://www.kol-toda.co.il/gedolim/r/steinman.html","f":""},{"k":"tzitz-eliezer","n":"הציץ אליעזר – הרב אליעזר יהודה ולדנברג","e":"dor","t":1916,"d":2007,"l":"יליד ירושלים, דיין בבית הדין הרבני הגדול ומגדולי פוסקי הדור. בעל שו\"ת \"ציץ אליעזר\".","r":"יליד ירושלים, דיין בבית הדין הרבני הגדול ומגדולי פוסקי הדור. בעל שו\"ת \"ציץ אליעזר\".","h":"נולד בשנות ה־1910","y":"1915 – 2006","u":"https://www.kol-toda.co.il/gedolim/r/tzitz-eliezer.html","f":""},{"k":"zuckerman","n":"הרב אברהם צוקרמן","e":"dor","t":1916,"d":2014,"l":"ראש ישיבת כפר הרא\"ה במשך עשרות שנים.","r":"ראש ישיבת כפר הרא\"ה במשך עשרות שנים.","h":"נולד בשנות ה־1910","y":"1915 – 2013","u":"https://www.kol-toda.co.il/gedolim/r/zuckerman.html","f":""},{"k":"zilber","n":"הרב יצחק זילבר","e":"dor","t":1917,"d":2004,"l":"שמר תורה ומצוות בברית המועצות, גם במחנות העבודה, ובארץ פעל לקירוב יוצאי ברית המועצות.","r":"שמר תורה ומצוות בברית המועצות, גם במחנות העבודה, ובארץ פעל לקירוב יוצאי ברית המועצות.","h":"נולד בשנות ה־1910","y":"1917 – 2004","u":"https://www.kol-toda.co.il/gedolim/r/zilber.html","f":""},{"k":"kapach","n":"הרב יוסף קאפח","e":"dor","t":1918,"d":2000,"l":"נולד בצנעא שבתימן ועלה לירושלים. תרגם את כתבי הרמב\"ם מערבית לעברית.","r":"נולד בצנעא שבתימן ועלה לירושלים. תרגם את כתבי הרמב\"ם מערבית לעברית.","h":"נולד בשנות ה־1910","y":"1917 – 2000","u":"https://www.kol-toda.co.il/gedolim/r/kapach.html","f":""},{"k":"goren","n":"הרב שלמה גורן","e":"dor","t":1918,"d":1995,"l":"הרב הראשי הראשון של צה\"ל, שתקע בשופר בכותל במלחמת ששת הימים. אחר כך הרב הראשי לישראל.","r":"הרב הראשי הראשון של צה\"ל, שתקע בשופר בכותל במלחמת ששת הימים. אחר כך הרב הראשי לישראל.","h":"נולד בשנות ה־1910","y":"1918 – 1994","u":"https://www.kol-toda.co.il/gedolim/r/goren.html","f":""},{"k":"ovadia","n":"הרב עובדיה יוסף","e":"dor","t":1921,"d":2014,"l":"נולד בבגדאד ועלה לירושלים. הראשון לציון ומגדולי פוסקי הדור, בעל \"יביע אומר\" ו\"יחווה דעת\".","r":"נולד בבגדאד ועלה לירושלים. הראשון לציון ומגדולי פוסקי הדור, בעל \"יביע אומר\" ו\"יחווה דעת\".","h":"נולד בשנות ה־1920","y":"1920 – 2013","u":"https://www.kol-toda.co.il/gedolim/r/ovadia.html","f":""},{"k":"haim-halevi","n":"הרב חיים דוד הלוי","e":"dor","t":1924,"d":1998,"l":"יליד ירושלים ותלמיד \"פורת יוסף\", רבה הראשי של ראשון לציון ושל תל אביב-יפו. חיבר את \"מקור חיים\".","r":"יליד ירושלים ותלמיד \"פורת יוסף\", רבה הראשי של ראשון לציון ושל תל אביב-יפו. חיבר את \"מקור חיים\".","h":"נולד בשנות ה־1920","y":"1924 – 1998","u":"https://www.kol-toda.co.il/gedolim/r/haim-halevi.html","f":""},{"k":"getz","n":"הרב מאיר יהודה גץ","e":"dor","t":1924,"d":1995,"l":"רב הכותל המערבי והמקומות הקדושים מאז מלחמת ששת הימים.","r":"רב הכותל המערבי והמקומות הקדושים מאז מלחמת ששת הימים.","h":"נולד בשנות ה־1920","y":"1924 – 1995","u":"https://www.kol-toda.co.il/gedolim/r/getz.html","f":""},{"k":"ben-zion-abba-shaul","n":"חכם בן ציון אבא שאול","e":"dor","t":1924,"d":1998,"l":"תלמיד רבי עזרא עטיה, ראש ישיבת \"פורת יוסף\" ומגדולי פוסקי ההלכה הספרדים. בעל \"אור לציון\".","r":"תלמיד רבי עזרא עטיה, ראש ישיבת \"פורת יוסף\" ומגדולי פוסקי ההלכה הספרדים. בעל \"אור לציון\".","h":"נולד בשנות ה־1920","y":"1924 – 1998","u":"https://www.kol-toda.co.il/gedolim/r/ben-zion-abba-shaul.html","f":""},{"k":"carlebach","n":"הרב שלמה קרליבך","e":"dor","t":1925,"d":1995,"l":"מלחין וזמר, שבניגוניו קירב רבים לתורה.","r":"מלחין וזמר, שבניגוניו קירב רבים לתורה.","h":"נולד בשנות ה־1920","y":"1925 – 1994","u":"https://www.kol-toda.co.il/gedolim/r/carlebach.html","f":""},{"k":"karelitz","n":"הרב ניסים קרליץ","e":"dor","t":1926,"d":2020,"l":"אב בית דין בבני ברק, אחיינו של החזון איש, וממנהיגי היהדות החרדית.","r":"אב בית דין בבני ברק, אחיינו של החזון איש, וממנהיגי היהדות החרדית.","h":"נולד בשנות ה־1920","y":"1926 – 2019","u":"https://www.kol-toda.co.il/gedolim/r/karelitz.html","f":""},{"k":"kanievsky","n":"הרב חיים קנייבסקי","e":"dor","t":1928,"d":2022,"l":"בנו של הסטייפלר ואחיינו של החזון איש, מגדולי התורה בדורנו, שחיבר ספרים רבים על כל חלקי התורה.","r":"בנו של הסטייפלר ואחיינו של החזון איש, מגדולי התורה בדורנו, שחיבר ספרים רבים על כל חלקי התורה.","h":"נולד בשנות ה־1920","y":"1928 – 2022","u":"https://www.kol-toda.co.il/gedolim/r/kanievsky.html","f":""},{"k":"mordechai-eliyahu","n":"הרב מרדכי אליהו","e":"dor","t":1929,"d":2010,"l":"יליד ירושלים ותלמיד \"פורת יוסף\", הרב הראשי לישראל והראשון לציון.","r":"יליד ירושלים ותלמיד \"פורת יוסף\", הרב הראשי לישראל והראשון לציון.","h":"נולד בשנות ה־1920","y":"1929 – 2010","u":"https://www.kol-toda.co.il/gedolim/r/mordechai-eliyahu.html","f":""},{"k":"simcha-kook","n":"הרב שמחה הכהן קוק","e":"dor","t":1930,"d":2022,"l":"רבה הראשי של רחובות במשך עשרות שנים.","r":"רבה הראשי של רחובות במשך עשרות שנים.","h":"נולד בשנות ה־1930","y":"1930 – 2022","u":"https://www.kol-toda.co.il/gedolim/r/simcha-kook.html","f":""},{"k":"chacham-shalom","n":"חכם שלום כהן","e":"dor","t":1931,"d":2022,"l":"ראש ישיבת \"פורת יוסף\" ונשיא מועצת חכמי התורה.","r":"ראש ישיבת \"פורת יוסף\" ונשיא מועצת חכמי התורה.","h":"נולד בשנות ה־1930","y":"1930 – 2022","u":"https://www.kol-toda.co.il/gedolim/r/chacham-shalom.html","f":""},{"k":"lichtenstein","n":"הרב אהרן ליכטנשטיין","e":"dor","t":1933,"d":2015,"l":"ראש ישיבת הר עציון באלון שבות, חתנו של הרב יוסף דוב סולובייצ'יק.","r":"ראש ישיבת הר עציון באלון שבות, חתנו של הרב יוסף דוב סולובייצ'יק.","h":"נולד בשנות ה־1930","y":"1933 – 2015","u":"https://www.kol-toda.co.il/gedolim/r/lichtenstein.html","f":""},{"k":"druckman","n":"הרב חיים דרוקמן","e":"dor","t":1933,"d":2023,"l":"ראש ישיבת \"אור עציון\" ומנהיג בבני עקיבא ובציונות הדתית.","r":"ראש ישיבת \"אור עציון\" ומנהיג בבני עקיבא ובציונות הדתית.","h":"נולד בשנות ה־1930","y":"1932 – 2022","u":"https://www.kol-toda.co.il/gedolim/r/druckman.html","f":""},{"k":"schwartz","n":"הרב יואל שוורץ","e":"dor","t":1940,"d":2022,"l":"מחבר מאות ספרים בהלכה, אמונה ומוסר, ומר\"מ בישיבת \"דבר ירושלים\".","r":"מחבר מאות ספרים בהלכה, אמונה ומוסר, ומר\"מ בישיבת \"דבר ירושלים\".","h":"נולד בשנות ה־1940","y":"1939 – 2022","u":"https://www.kol-toda.co.il/gedolim/r/schwartz.html","f":""},{"k":"bakshi-doron","n":"הרב אליהו בקשי-דורון","e":"dor","t":1941,"d":2020,"l":"הרב הראשי של חיפה, ואחר כך הרב הראשי לישראל והראשון לציון.","r":"הרב הראשי של חיפה, ואחר כך הרב הראשי לישראל והראשון לציון.","h":"נולד בשנות ה־1940","y":"1941 – 2020","u":"https://www.kol-toda.co.il/gedolim/r/bakshi-doron.html","f":""},{"k":"hanan-porat","n":"הרב חנן פורת","e":"dor","t":1944,"d":2012,"l":"לוחם בצנחנים בשחרור ירושלים, וממייסדי כפר עציון וגוש אמונים.","r":"לוחם בצנחנים בשחרור ירושלים, וממייסדי כפר עציון וגוש אמונים.","h":"נולד בשנות ה־1940","y":"1943 – 2011","u":"https://www.kol-toda.co.il/gedolim/r/hanan-porat.html","f":""},{"k":"mazuz","n":"הרב מאיר מאזוז","e":"dor","t":1945,"d":2025,"l":"נולד בג'רבה שבתוניסיה, ועמד בראש ישיבת \"כסא רחמים\" בבני ברק.","r":"נולד בג'רבה שבתוניסיה, ועמד בראש ישיבת \"כסא רחמים\" בבני ברק.","h":"נולד בשנות ה־1940","y":"1945 – 2025","u":"https://www.kol-toda.co.il/gedolim/r/mazuz.html","f":""},{"k":"sacks","n":"הרב יונתן זקס","e":"dor","t":1948,"d":2020,"l":"הרב הראשי של בריטניה וחבר העמים, שספריו על אמונה ותורה נקראו בכל העולם.","r":"הרב הראשי של בריטניה וחבר העמים, שספריו על אמונה ותורה נקראו בכל העולם.","h":"נולד בשנות ה־1940","y":"1948 – 2020","u":"https://www.kol-toda.co.il/gedolim/r/sacks.html","f":""},{"k":"vishlitzky","n":"הרב אלישע וישליצקי","e":"dor","t":1954,"d":2019,"l":"ר\"מ בישיבת מרכז הרב, שהתפרסם בשמחת החיים ובאמונה שלו בזמן מחלתו הקשה.","r":"ר\"מ בישיבת מרכז הרב, שהתפרסם בשמחת החיים ובאמונה שלו בזמן מחלתו הקשה.","h":"נולד בשנות ה־1950","y":"1954 – 2019","u":"https://www.kol-toda.co.il/gedolim/r/vishlitzky.html","f":""},{"k":"abergel","n":"הרב יורם אברג'יל","e":"dor","t":1957,"d":2016,"l":"רב ומקובל בנתיבות, שהקים בעיר מוסדות תורה.","r":"רב ומקובל בנתיבות, שהקים בעיר מוסדות תורה.","h":"נולד בשנות ה־1950","y":"1957 – 2015","u":"https://www.kol-toda.co.il/gedolim/r/abergel.html","f":""}];
+const CFG = {"era":{"dor":["🌟","דורנו"]},"span":"מהשואה ועד ימינו","hint":"💡 ליד כל אחד כתוב באיזה עשור נולד. מי שנולד קודם – קודם","levels":[{"t":"מי קדם למי?","d":"שלושה מגדולי הדור – מי נולד ראשון?","n":3,"pool":["dor"],"gap":25},{"t":"מי אני?","d":"קוראים מה היה התפקיד שלו – ובוחרים מי הוא, מתוך שלושה","mode":"who","opts":3,"pool":["dor"]},{"t":"ארבעה בתור","d":"ארבעה מגדולי הדור לפי הסדר","n":4,"pool":["dor"],"gap":15},{"t":"מי אני? – לאלופים","d":"התפקיד שלו – ובוחרים מתוך ארבעה","mode":"who","opts":4,"pool":["dor"]},{"t":"חמישה בתור","d":"חמישה מגדולי הדור לפי הסדר","n":5,"pool":["dor"],"gap":10},{"t":"אלוף הדור 🏆","d":"שישה מגדולי הדור – רק לאלופים!","n":6,"pool":["dor"],"gap":7}]};
+const ERA = CFG.era;
+const LEVELS = CFG.levels || ([
+  {t:'שלוש תקופות', d:'זוג, תנא ואמורא – מי היה קודם?', n:3, pool:['zugot','tannaim','amoraim'], gap:3, mix:true},
+  {t:'ארבעה בתור', d:'ארבעה חכמים מתקופות רחוקות', n:4, pool:['zugot','tannaim','amoraim'], gap:3},
+  {t:'עולם התנאים', d:'ארבעה תנאים מדורות שונים', n:4, pool:['tannaim'], gap:1},
+  {t:'עולם האמוראים', d:'ארבעה אמוראים מדורות שונים', n:4, pool:['amoraim'], gap:1},
+  {t:'מהזוגות עד התלמוד', d:'חמישה חכמים מכל התקופות', n:5, pool:['zugot','tannaim','amoraim'], gap:1.5},
+  {t:'אלוף הדורות 🏆', d:'שישה חכמים – רק לאלופים!', n:6, pool:['zugot','tannaim','amoraim'], gap:1}
+]);
+const ROUNDS = 5;
+const PRAISE = ['כל הכבוד','מצוין','יפה מאוד','אלוף','ממש תלמיד חכם','איזה סדר','מדויק','נפלא','בדיוק ככה','גאוני'];
+const PRAISE_E = ['🌟','👏','🎉','💪','🏅','✨','🔥','😊'];
+const LEVEL_PRAISE = ['עברת את השלב בהצלחה!','אתה מכיר את הדורות כמו ספר פתוח!','ככה לומדים – דור אחרי דור!','המסורת עוברת דרכך!'];
+const TRY = ['כמעט! החכמים במקום הנכון נשארו ירוקים – נסו לסדר את השאר','עוד קצת! מי מהם למד אצל מי?','לא נורא, ככה לומדים. נסו שוב'];
+
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem('dorot-order-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+               set(k,v){try{localStorage.setItem('dorot-order-'+k,JSON.stringify(v))}catch(e){}}};
+let score = store.get('score',0), stars = store.get('stars',{}), muted = store.get('muted',false);
+let name = store.get('name','');
+let lv, rnd, cur, placed, locked, tries, hinted, streak = 0, lvScore, lvMax, used;
+
+/* ---------- sounds (Web Audio, no files) ---------- */
+let ac;
+function tone(seq, type){
+  if (muted) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();
+    let t = ac.currentTime + .03;
+    seq.forEach(([fs, d]) => { fs.forEach((f, j) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || (j ? 'sine' : 'triangle'); o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      const v = j ? .08 : .18;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d * .97);
+      o.start(t); o.stop(t + d);
+    }); t += d; });
+  }catch(e){}
+}
+const N = {G4:392,A4:440,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047,D6:1175,E6:1319,G6:1568};
+const SND = {
+  tap: () => tone([[[N.G5 + Math.random()*120], .07]]),
+  back: () => tone([[[N.E5], .06], [[N.C5], .07]]),
+  good: s => tone([[[N.C5], .1], [[N.E5], .1], [[N.G5], .1], [[s > 2 ? N.E6 : N.C6, N.G5], .35]]),
+  bad: () => tone([[[N.A4], .16], [[330], .26]], 'sine'),
+  level: () => tone([[[N.G4], .13], [[N.C5], .13], [[N.E5], .13], [[N.G5, N.C5], .3], [[N.E5], .12], [[N.G5], .12], [[N.C6, N.E5, N.G5], .7]]),
+  grand: () => tone([[[N.C5], .1], [[N.E5], .1], [[N.G5], .1], [[N.C6], .1], [[N.G5], .1], [[N.C6], .1], [[N.E6, N.C6], .35], [[N.D6, N.G5], .15], [[N.E6, N.G5], .15], [[N.G6, N.C6, N.E6], 1.1]])
+};
+
+/* ---------- confetti ---------- */
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function confetti(n){
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#f59e0b','#16a34a','#1d4ed8','#7c3aed','#ef4444','#06b6d4','#fde047'];
+  for (let i = 0; i < n; i++) parts.push({x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*.4, vx: (Math.random()-.5)*4, vy: 2 + Math.random()*4,
+    r: 4 + Math.random()*6, c: cols[i % cols.length], a: Math.random()*6, va: (Math.random()-.5)*.3});
+  if (!raf) loop();
+}
+function loop(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); cx.restore(); });
+  parts = parts.filter(p => p.y < cv.height + 30);
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), 0);
+}
+function floatText(txt, el){
+  const r = (el || $('msg')).getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'float'; f.textContent = txt; f.style.left = (r.left + r.width/2 - 30) + 'px'; f.style.top = (r.top - 10) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
+}
+
+/* ---------- helpers ---------- */
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const badge = p => '<span class="badge e-' + p.e + '">' + ERA[p.e][0] + ' ' + ERA[p.e][1] + '</span>';
+const who = () => name ? ', ' + name : '';
+function setScore(add){ score = Math.max(0, score + add); store.set('score', score); $('scoreP').textContent = '⭐ ' + score; }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo({top: 0, behavior: 'smooth'}); }
+
+// far enough apart, and (when death years are known) whoever was born first also died first – no arguable order
+const ok = (out, p, L) => out.every(o => Math.abs(o.t - p.t) >= L.gap && (o.d == null || p.d == null || (o.t - p.t) * (o.d - p.d) > 0));
+function makeRound(L){
+  for (let tryN = 0; tryN < 400; tryN++){
+    let pool = shuffle(P.filter(p => L.pool.includes(p.e) && !used.has(p.k)));
+    if (pool.length < L.n * 2) { used.clear(); pool = shuffle(P.filter(p => L.pool.includes(p.e))); }
+    const out = [];
+    if (L.mix) for (const e of L.pool) { const c = pool.find(p => p.e === e && ok(out, p, L)); if (c) out.push(c); }
+    for (const p of pool) { if (out.length >= L.n) break; if (!out.includes(p) && ok(out, p, L)) out.push(p); }
+    if (out.length === L.n) { out.forEach(p => used.add(p.k)); return out; }
+    if (tryN === 200) used.clear();   // the rare generations ran out: allow repeats
+  }
+  return shuffle(P.filter(p => L.pool.includes(p.e))).slice(0, L.n);
+}
+
+/* ---------- start screen ---------- */
+function renderLevels(){
+  let h = '', total = 0;
+  LEVELS.forEach((L, i) => {
+    const s = stars[i] || 0; total += s;
+    const open = i === 0 || (stars[i-1] || 0) > 0;
+    h += '<button class="lv" data-i="' + i + '"' + (open ? '' : ' disabled') + '><span class="num">' + (i+1) + '</span><b>' + (open ? '' : '🔒 ') + esc(L.t) + '</b><small>' + esc(L.d) + '</small>' +
+      '<div class="stars">' + '★'.repeat(s) + '<span style="color:#ddd4bf">' + '★'.repeat(3 - s) + '</span></div></button>';
+  });
+  $('levels').innerHTML = h;
+  $('total').textContent = total ? 'אספת ' + total + ' כוכבים מתוך ' + LEVELS.length*3 + ' · כל שלב נפתח אחרי שעוברים את השלב שלפניו' : 'כל שלב נפתח אחרי שעוברים את השלב שלפניו';
+}
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b && !b.disabled) startLevel(+b.dataset.i); });
+$('nameI').value = name;
+$('nameI').addEventListener('input', () => { name = $('nameI').value.trim(); store.set('name', name); });
+
+/* ---------- game ---------- */
+function startLevel(i){
+  lv = i; rnd = 0; lvScore = 0; lvMax = 0; used = new Set(); streak = 0;
+  $('lvT').textContent = 'שלב ' + (i+1) + ': ' + LEVELS[i].t;
+  show('sGame'); nextRound();
+}
+function nextRound(){
+  const L = LEVELS[lv];
+  $('ordUI').hidden = L.mode === 'who'; $('whoUI').hidden = L.mode !== 'who';
+  if (L.mode === 'who') return whoRound(L);
+  cur = makeRound(L); placed = Array(L.n).fill(null); locked = Array(L.n).fill(false); tries = 0; hinted = false;
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + ROUNDS;
+  $('prog').style.width = (rnd / ROUNDS * 100) + '%';
+  $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = false;
+  $('hintB').disabled = false;
+  draw(true);
+}
+function draw(first){
+  const L = LEVELS[lv];
+  let s = '';
+  placed.forEach((k, i) => {
+    const p = k && cur.find(x => x.k === k);
+    s += '<div class="slot' + (p ? ' filled' : '') + (locked[i] ? ' good' : '') + '" data-i="' + i + '"><span class="no">' + (locked[i] ? '✓' : i+1) + '</span>' +
+      (p ? '<button class="card" data-i="' + i + '"' + (locked[i] ? ' disabled' : '') + ' aria-label="להחזיר את ' + esc(p.n) + '">' + esc(p.n) + ' ' + badge(p) + (hinted ? '<span class="hint">' + esc(p.h || p.l) + '</span>' : '') + '</button>'
+         : '<span class="ph">' + (i === 0 ? 'מי היה הכי קודם?' : i === L.n - 1 ? 'מי היה הכי מאוחר?' : '…') + '</span>') + '</div>';
+  });
+  $('slots').innerHTML = s;
+  const left = cur.filter(p => !placed.includes(p.k));
+  $('pool').innerHTML = left.map(p => '<button class="chip' + (first ? ' pop' : '') + '" data-k="' + p.k + '"><span>' + esc(p.n) + '</span>' + badge(p) +
+    (hinted ? '<span class="hint">' + esc(p.h || p.l) + '</span>' : '') + '</button>').join('');
+  $('checkB').disabled = placed.includes(null);
+}
+$('pool').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const i = placed.indexOf(null); if (i < 0) return;
+  placed[i] = c.dataset.k; SND.tap(); draw();
+  if (!placed.includes(null)) $('checkB').focus();
+});
+$('slots').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if (!c || c.disabled) return;
+  const i = +c.dataset.i; if (locked[i]) return;
+  placed[i] = null; SND.back(); draw();
+});
+$('clearB').addEventListener('click', () => { placed = placed.map((k, i) => locked[i] ? k : null); SND.back(); draw(); });
+$('hintB').addEventListener('click', () => {
+  if (hinted) return; hinted = true; $('hintB').disabled = true; SND.tap(); draw();
+  $('msg').className = 'msg'; $('msg').textContent = CFG.hint || '💡 ליד כל חכם כתוב באיזה דור חי. דור ראשון – קודם לדור שני';
+});
+$('checkB').addEventListener('click', check);
+
+function check(){
+  const L = LEVELS[lv], right = cur.slice().sort((a, b) => a.t - b.t).map(p => p.k);
+  tries++;
+  let good = 0;
+  placed.forEach((k, i) => { if (k === right[i]) { locked[i] = true; good++; } });
+  const max = 100; if (tries === 1) lvMax += max;
+  if (good === L.n){
+    let pts = tries === 1 ? 100 : tries === 2 ? 60 : 30;
+    if (hinted) pts = Math.round(pts * .7);
+    if (tries === 1) { streak++; if (streak > 1) pts += Math.min(50, (streak - 1) * 10); } else streak = 0;
+    lvScore += pts; setScore(pts);
+    draw();
+    SND.good(streak);
+    const m = pick(PRAISE) + who() + '! ' + pick(PRAISE_E);
+    $('msg').className = 'msg ok'; $('msg').textContent = m;
+    floatText('+' + pts);
+    if (streak >= 3) confetti(60);
+    $('streakP').hidden = streak < 2; $('streakP').textContent = '🔥 ' + streak + ' ברצף';
+    finishRound(right);
+    return;
+  }
+  // wrong: the right ones stay (green, locked); the wrong ones go back to the pool
+  SND.bad(); streak = 0; $('streakP').hidden = true;
+  document.querySelectorAll('.slot').forEach((el, i) => { if (!locked[i]) el.classList.add('wrong'); });
+  if (tries >= 3){
+    placed = right.slice(); locked = locked.map(() => true);
+    setTimeout(() => { draw(); $('msg').className = 'msg bad'; $('msg').textContent = 'זה הסדר הנכון – בפעם הבאה תצליחו! 💪'; finishRound(right); }, 650);
+    return;
+  }
+  setTimeout(() => {
+    placed = placed.map((k, i) => locked[i] ? k : null); draw();
+    $('msg').className = 'msg bad';
+    $('msg').textContent = (good ? good + ' במקום הנכון! ' : '') + TRY[tries - 1] + (tries === 2 && !hinted ? ' (אפשר גם לבקש 💡 רמז)' : '');
+  }, 650);
+}
+/* ---------- "מי אני?": a short description of his role, choose who it is (7.12.2026, the user) ---------- */
+let whoT, whoWrong;
+function whoRound(L){
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + ROUNDS;
+  $('prog').style.width = (rnd / ROUNDS * 100) + '%';
+  $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = true;
+  let pool = P.filter(p => L.pool.includes(p.e) && p.r && !used.has(p.k));
+  if (!pool.length) { used.clear(); pool = P.filter(p => L.pool.includes(p.e) && p.r); }
+  whoT = pick(pool); used.add(whoT.k); whoWrong = 0;
+  const others = shuffle(P.filter(p => p.k !== whoT.k && L.pool.includes(p.e))).slice(0, L.opts - 1);
+  cur = shuffle([whoT].concat(others));
+  $('whoUI').innerHTML = '<div class="whoq"><b>🕵️ מי אני?</b>' + esc(whoT.r) + '</div><div class="whoopts">' +
+    cur.map(p => '<button class="chip pop" data-k="' + p.k + '"><span>' + esc(p.n) + '</span></button>').join('') + '</div>';
+  lvMax += 100;
+}
+$('whoUI').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c || c.disabled || $('after').innerHTML) return;
+  if (c.dataset.k === whoT.k){
+    c.classList.add('rightpick');
+    let pts = whoWrong === 0 ? 100 : whoWrong === 1 ? 50 : 20;
+    if (whoWrong === 0) { streak++; if (streak > 1) pts += Math.min(50, (streak - 1) * 10); } else streak = 0;
+    lvScore += pts; setScore(pts); SND.good(streak);
+    $('msg').className = 'msg ok'; $('msg').textContent = pick(PRAISE) + who() + '! ' + pick(PRAISE_E); floatText('+' + pts);
+    if (streak >= 3) confetti(60);
+    $('streakP').hidden = streak < 2; $('streakP').textContent = '🔥 ' + streak + ' ברצף';
+    return finishWho();
+  }
+  c.classList.add('wrongpick'); c.disabled = true; whoWrong++; streak = 0; $('streakP').hidden = true; SND.bad();
+  if (whoWrong >= Math.min(2, LEVELS[lv].opts - 1)){
+    $('whoUI').querySelector('.chip[data-k="' + whoT.k + '"]').classList.add('rightpick');
+    $('msg').className = 'msg bad'; $('msg').textContent = 'זה ' + whoT.n + ' – בפעם הבאה תדעו! 💪'; return finishWho();
+  }
+  $('msg').className = 'msg bad'; $('msg').textContent = 'לא הוא – נסו שוב!';
+});
+function finishWho(){
+  const p = whoT;
+  $('after').innerHTML = '<div class="reveal"><b>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : esc(p.n)) + '</b> · חי בערך ' + esc(p.y) + '</div>' +
+    '<div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < ROUNDS ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < ROUNDS) nextRound(); else endLevel(); });
+  setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
+}
+function finishRound(right){
+  $('acts').hidden = true;
+  const ord = right.map(k => cur.find(p => p.k === k));
+  const fact = shuffle(ord.filter(p => p.f))[0];
+  let h = '<div class="reveal"><b>הסדר הנכון:</b><ol>' + ord.map(p => '<li>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : '<b>' + esc(p.n) + '</b>') +
+    ' ' + badge(p) + '<small>' + (p.l ? esc(p.l) + ' · ' : '') + 'חי בערך ' + esc(p.y) + '</small></li>').join('') + '</ol>';
+  if (fact) h += '<div class="didyou"><b>הידעת? – ' + esc(fact.n) + ':</b> ' + esc(fact.f) + '</div>';
+  h += '</div><div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < ROUNDS ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  $('after').innerHTML = h;
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < ROUNDS) nextRound(); else endLevel(); });
+  setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
+}
+function endLevel(){
+  $('prog').style.width = '100%';
+  const ratio = lvScore / Math.max(1, lvMax), s = ratio >= .85 ? 3 : ratio >= .55 ? 2 : 1;
+  if ((stars[lv] || 0) < s) { stars[lv] = s; store.set('stars', stars); }
+  const last = lv === LEVELS.length - 1, all = LEVELS.every((_, i) => stars[i]);
+  let h = '<div class="big">' + '⭐'.repeat(s) + '</div><h2>' + (last && all ? '🏆 אלוף הדורות' + who() + '!' : pick(PRAISE) + who() + '!') + '</h2>' +
+    '<p>' + (last && all ? 'עברת את כל השלבים – ' + CFG.span + '! ככה המסורת עוברת מדור לדור, ועכשיו גם אליך.' : pick(LEVEL_PRAISE)) + '</p>' +
+    '<p><b>בשלב הזה צברת ' + lvScore + ' נקודות</b> · סך הכול: ' + score + ' ⭐</p>' +
+    (s < 3 ? '<p style="color:#6b7280">רוצה 3 כוכבים? סדר נכון כבר בניסיון הראשון ובלי רמז.</p>' : '') +
+    '<div class="actions" style="margin-top:16px">' + (!last ? '<button class="btn gold" id="nextL">לשלב הבא ⬅</button>' : '') +
+    '<button class="btn light" id="againL">↺ לשחק שוב בשלב</button><button class="btn light" id="menuL">🏠 כל השלבים</button></div>';
+  $('endbox').innerHTML = h; show('sEnd');
+  if (last && all) { SND.grand(); confetti(260); setTimeout(() => confetti(200), 900); } else { SND.level(); confetti(160); }
+  if (!last) $('nextL').addEventListener('click', () => startLevel(lv + 1));
+  $('againL').addEventListener('click', () => startLevel(lv));
+  $('menuL').addEventListener('click', home);
+}
+function home(){ renderLevels(); show('sStart'); }
+$('homeB').addEventListener('click', home);
+$('muteB').textContent = muted ? '🔇' : '🔊';
+$('muteB').addEventListener('click', () => { muted = !muted; store.set('muted', muted); $('muteB').textContent = muted ? '🔇' : '🔊'; if (!muted) SND.tap(); });
+setScore(0); renderLevels();
+</script>
+</body></html>

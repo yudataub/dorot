@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- kt-generated: catalog-kit/build_dorot_game.py | d487b10bc4192bd9 | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
+<!-- kt-generated: catalog-kit/build_dorot_game.py | d22ca7901b34aef5 | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
 <html lang="he" dir="rtl"><head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מי לפני מי? – ראשונים ואחרונים | הקול החמישי</title>
@@ -88,6 +88,12 @@ header.top h1{font-size:1.25rem;margin:0;flex:1;font-weight:900}
 .reveal li{margin:4px 0}
 .reveal li small{color:var(--muted);display:block;font-size:.85rem}
 .reveal a{color:#1d4ed8;font-weight:800}
+.whoq{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;font-size:1.12rem;line-height:1.75}
+.whoq b{display:block;font-size:1.3rem;color:#4338ca;margin-bottom:4px}
+.whoopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.whoopts .chip{width:100%}
+.chip.wrongpick{border-color:var(--bad);background:#fef2f2;opacity:.55;animation:shake .45s}
+.chip.rightpick{border-color:var(--ok);background:#ecfdf3;box-shadow:0 4px 0 #86efac}
 .didyou{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:10px 14px;margin-top:10px;font-size:.98rem}
 .didyou b{color:#92400e}
 
@@ -144,12 +150,15 @@ header.top h1{font-size:1.25rem;margin:0;flex:1;font-weight:900}
   <section class="screen" id="sGame">
     <div class="ghead"><h2 id="lvT"></h2><span class="pill" id="roundP"></span><span class="pill" id="streakP" hidden></span></div>
     <div class="progress"><div id="prog"></div></div>
+    <div id="ordUI">
     <div class="task">לחצו על החכמים לפי הסדר: <b>קודם מי שחי ראשון</b>, ובסוף מי שחי אחרון</div>
     <div class="board">
       <div class="arrow" aria-hidden="true"><span>קודם</span><div class="line"></div><span>אחר כך</span></div>
       <div class="slots" id="slots"></div>
     </div>
     <div class="pool" id="pool"></div>
+    </div>
+    <div id="whoUI" hidden></div>
     <div class="msg" id="msg" aria-live="polite"></div>
     <div class="actions" id="acts">
       <button class="btn green" id="checkB" disabled>✔ בדיקה</button>
@@ -290,6 +299,8 @@ function startLevel(i){
 }
 function nextRound(){
   const L = LEVELS[lv];
+  $('ordUI').hidden = L.mode === 'who'; $('whoUI').hidden = L.mode !== 'who';
+  if (L.mode === 'who') return whoRound(L);
   cur = makeRound(L); placed = Array(L.n).fill(null); locked = Array(L.n).fill(false); tries = 0; hinted = false;
   $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + ROUNDS;
   $('prog').style.width = (rnd / ROUNDS * 100) + '%';
@@ -364,6 +375,47 @@ function check(){
     $('msg').className = 'msg bad';
     $('msg').textContent = (good ? good + ' במקום הנכון! ' : '') + TRY[tries - 1] + (tries === 2 && !hinted ? ' (אפשר גם לבקש 💡 רמז)' : '');
   }, 650);
+}
+/* ---------- "מי אני?": a short description of his role, choose who it is (7.12.2026, the user) ---------- */
+let whoT, whoWrong;
+function whoRound(L){
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + ROUNDS;
+  $('prog').style.width = (rnd / ROUNDS * 100) + '%';
+  $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = true;
+  let pool = P.filter(p => L.pool.includes(p.e) && p.r && !used.has(p.k));
+  if (!pool.length) { used.clear(); pool = P.filter(p => L.pool.includes(p.e) && p.r); }
+  whoT = pick(pool); used.add(whoT.k); whoWrong = 0;
+  const others = shuffle(P.filter(p => p.k !== whoT.k && L.pool.includes(p.e))).slice(0, L.opts - 1);
+  cur = shuffle([whoT].concat(others));
+  $('whoUI').innerHTML = '<div class="whoq"><b>🕵️ מי אני?</b>' + esc(whoT.r) + '</div><div class="whoopts">' +
+    cur.map(p => '<button class="chip pop" data-k="' + p.k + '"><span>' + esc(p.n) + '</span></button>').join('') + '</div>';
+  lvMax += 100;
+}
+$('whoUI').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c || c.disabled || $('after').innerHTML) return;
+  if (c.dataset.k === whoT.k){
+    c.classList.add('rightpick');
+    let pts = whoWrong === 0 ? 100 : whoWrong === 1 ? 50 : 20;
+    if (whoWrong === 0) { streak++; if (streak > 1) pts += Math.min(50, (streak - 1) * 10); } else streak = 0;
+    lvScore += pts; setScore(pts); SND.good(streak);
+    $('msg').className = 'msg ok'; $('msg').textContent = pick(PRAISE) + who() + '! ' + pick(PRAISE_E); floatText('+' + pts);
+    if (streak >= 3) confetti(60);
+    $('streakP').hidden = streak < 2; $('streakP').textContent = '🔥 ' + streak + ' ברצף';
+    return finishWho();
+  }
+  c.classList.add('wrongpick'); c.disabled = true; whoWrong++; streak = 0; $('streakP').hidden = true; SND.bad();
+  if (whoWrong >= Math.min(2, LEVELS[lv].opts - 1)){
+    $('whoUI').querySelector('.chip[data-k="' + whoT.k + '"]').classList.add('rightpick');
+    $('msg').className = 'msg bad'; $('msg').textContent = 'זה ' + whoT.n + ' – בפעם הבאה תדעו! 💪'; return finishWho();
+  }
+  $('msg').className = 'msg bad'; $('msg').textContent = 'לא הוא – נסו שוב!';
+});
+function finishWho(){
+  const p = whoT;
+  $('after').innerHTML = '<div class="reveal"><b>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : esc(p.n)) + '</b> · חי בערך ' + esc(p.y) + '</div>' +
+    '<div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < ROUNDS ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < ROUNDS) nextRound(); else endLevel(); });
+  setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
 }
 function finishRound(right){
   $('acts').hidden = true;
