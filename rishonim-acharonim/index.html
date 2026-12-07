@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- kt-generated: catalog-kit/build_dorot_game.py | d22ca7901b34aef5 | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
+<!-- kt-generated: catalog-kit/build_dorot_game.py | 3e0b2b393c1a1f7d | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
 <html lang="he" dir="rtl"><head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מי לפני מי? – ראשונים ואחרונים | הקול החמישי</title>
@@ -64,7 +64,7 @@ header.top h1{font-size:1.25rem;margin:0;flex:1;font-weight:900}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .card{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:right;color:inherit;font-size:1.05rem;font-weight:800}
 .badge{font-size:.72rem;font-weight:800;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
-.e-zugot{background:var(--zugot)}.e-tannaim{background:var(--tannaim)}.e-amoraim{background:var(--amoraim)}.e-rishonim{background:#b45309}.e-acharonim{background:#0e7490}
+.e-zugot{background:var(--zugot)}.e-tannaim{background:var(--tannaim)}.e-amoraim{background:var(--amoraim)}.e-rishonim{background:#b45309}.e-avot{background:#a16207}.e-midbar{background:#c2410c}.e-shoftim{background:#4d7c0f}.e-malchut{background:#1d4ed8}.e-galut{background:#6b21a8}.e-ev{background:#be123c}.e-dor{background:#0f766e}.e-say{background:#0f766e}.e-acharonim{background:#0e7490}
 .hint{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
 .pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0;min-height:60px}
 .chip{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:1.05rem;font-weight:800;color:var(--ink);
@@ -94,6 +94,14 @@ header.top h1{font-size:1.25rem;margin:0;flex:1;font-weight:900}
 .whoopts .chip{width:100%}
 .chip.wrongpick{border-color:var(--bad);background:#fef2f2;opacity:.55;animation:shake .45s}
 .chip.rightpick{border-color:var(--ok);background:#ecfdf3;box-shadow:0 4px 0 #86efac}
+.whoname{display:block;font-size:1.6rem;font-weight:900;margin-top:4px}
+.chain{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.chain .link{background:linear-gradient(135deg,#fde68a,#fbbf24);border-radius:999px;padding:6px 18px;font-weight:900;box-shadow:0 3px 0 #d97706;animation:pop .35s}
+.chain .link.old{background:#f1ece0;box-shadow:none;color:#8a826f;font-weight:700;font-size:.9rem;padding:3px 14px;animation:none}
+.chain .link.next{background:#fff;border:3px dashed #f59e0b;box-shadow:none;color:#92400e}
+.chain .link.next.done{background:linear-gradient(135deg,#bbf7d0,#4ade80);border:0;color:#14532d;box-shadow:0 3px 0 #16a34a}
+.arrowdown{color:#d97706;font-size:.9rem;line-height:1}
+.mishna p{font-size:1.15rem;line-height:1.9;margin:6px 0 0}
 .didyou{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:10px 14px;margin-top:10px;font-size:.98rem}
 .didyou b{color:#92400e}
 
@@ -267,9 +275,10 @@ function makeRound(L){
     let pool = shuffle(P.filter(p => L.pool.includes(p.e) && !used.has(p.k)));
     if (pool.length < L.n * 2) { used.clear(); pool = shuffle(P.filter(p => L.pool.includes(p.e))); }
     const out = [];
+    if (L.need) for (const [e, cnt] of Object.entries(L.need)) for (let q = 0; q < cnt; q++) { const c = pool.find(p => p.e === e && !out.includes(p) && ok(out, p, L)); if (c) out.push(c); }
     if (L.mix) for (const e of L.pool) { const c = pool.find(p => p.e === e && ok(out, p, L)); if (c) out.push(c); }
     for (const p of pool) { if (out.length >= L.n) break; if (!out.includes(p) && ok(out, p, L)) out.push(p); }
-    if (out.length === L.n) { out.forEach(p => used.add(p.k)); return out; }
+    if (out.length === L.n && (!L.need || Object.entries(L.need).every(([e, cnt]) => out.filter(p => p.e === e).length >= cnt))) { out.forEach(p => used.add(p.k)); return out; }
     if (tryN === 200) used.clear();   // the rare generations ran out: allow repeats
   }
   return shuffle(P.filter(p => L.pool.includes(p.e))).slice(0, L.n);
@@ -299,11 +308,11 @@ function startLevel(i){
 }
 function nextRound(){
   const L = LEVELS[lv];
-  $('ordUI').hidden = L.mode === 'who'; $('whoUI').hidden = L.mode !== 'who';
-  if (L.mode === 'who') return whoRound(L);
+  $('ordUI').hidden = !!L.mode; $('whoUI').hidden = !L.mode;
+  if (L.mode) return whoRound(L);
   cur = makeRound(L); placed = Array(L.n).fill(null); locked = Array(L.n).fill(false); tries = 0; hinted = false;
-  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + ROUNDS;
-  $('prog').style.width = (rnd / ROUNDS * 100) + '%';
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + RN();
+  $('prog').style.width = (rnd / RN() * 100) + '%';
   $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = false;
   $('hintB').disabled = false;
   draw(true);
@@ -376,24 +385,45 @@ function check(){
     $('msg').textContent = (good ? good + ' במקום הנכון! ' : '') + TRY[tries - 1] + (tries === 2 && !hinted ? ' (אפשר גם לבקש 💡 רמז)' : '');
   }, 650);
 }
-/* ---------- "מי אני?": a short description of his role, choose who it is (7.12.2026, the user) ---------- */
-let whoT, whoWrong;
+/* ---------- quiz levels (7.12.2026, the user): one engine, three kinds –
+   who:   a short text (his role / a saying), choose the person
+   cat:   a person, choose the category (king / prophet / judge); p.c = the right keys
+   chain: build the chain of the tradition link by link (CFG.chain), from Sinai on ---------- */
+let whoT, whoWrong, whoGood, chainAt;
+function RN(){ const L = LEVELS[lv]; return L.mode === 'chain' ? L.to - L.from : (L.rounds || ROUNDS); }
 function whoRound(L){
-  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + ROUNDS;
-  $('prog').style.width = (rnd / ROUNDS * 100) + '%';
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + RN();
+  $('prog').style.width = (rnd / RN() * 100) + '%';
   $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = true;
-  let pool = P.filter(p => L.pool.includes(p.e) && p.r && !used.has(p.k));
-  if (!pool.length) { used.clear(); pool = P.filter(p => L.pool.includes(p.e) && p.r); }
-  whoT = pick(pool); used.add(whoT.k); whoWrong = 0;
-  const others = shuffle(P.filter(p => p.k !== whoT.k && L.pool.includes(p.e))).slice(0, L.opts - 1);
-  cur = shuffle([whoT].concat(others));
-  $('whoUI').innerHTML = '<div class="whoq"><b>🕵️ מי אני?</b>' + esc(whoT.r) + '</div><div class="whoopts">' +
-    cur.map(p => '<button class="chip pop" data-k="' + p.k + '"><span>' + esc(p.n) + '</span></button>').join('') + '</div>';
-  lvMax += 100;
+  whoWrong = 0; lvMax += 100;
+  let q, opts;
+  if (L.mode === 'chain'){
+    const C = CFG.chain; chainAt = L.from + rnd + 1; const right = C[chainAt];
+    const later = C.slice(chainAt + 1).map(c => c.n), decoys = (CFG.decoys || []).filter(n => !C.some(c => c.n === n));
+    const wrong = shuffle(later).slice(0, 1).concat(shuffle(decoys)).filter((n, i, a) => a.indexOf(n) === i && n !== right.n).slice(0, (L.opts || 3) - 1);
+    opts = shuffle([right.n].concat(wrong)).map(n => ({k: n, n: n}));
+    whoGood = [right.n]; whoT = right;
+    q = '<div class="chain">' + C.slice(0, chainAt).map((c, i) => '<div class="link' + (i < L.from ? ' old' : '') + '">' + esc(c.n) + '</div>').join('<div class="arrowdown">⬇</div>') +
+        '<div class="arrowdown">⬇</div><div class="link next">❓ ' + esc(right.ask || 'למי מסרו?') + '</div></div>';
+  } else {
+    let pool = P.filter(p => L.pool.includes(p.e) && (L.mode === 'cat' ? p.c : p.r) && !used.has(p.k));
+    if (!pool.length) { used.clear(); pool = P.filter(p => L.pool.includes(p.e) && (L.mode === 'cat' ? p.c : p.r)); }
+    whoT = pick(pool); used.add(whoT.k);
+    if (L.mode === 'cat'){
+      opts = L.cats.map(c => ({k: c[0], n: c[1]})); whoGood = whoT.c;
+      q = '<div class="whoq"><b>' + esc(L.q) + '</b><span class="whoname">' + esc(whoT.n) + '</span></div>';
+    } else {
+      const seen = new Set([whoT.n]);
+      const others = shuffle(P.filter(p => L.pool.includes(p.e))).filter(p => !seen.has(p.n) && seen.add(p.n)).slice(0, L.opts - 1);
+      opts = shuffle([whoT].concat(others)).map(p => ({k: p.k, n: p.n})); whoGood = [whoT.k];
+      q = '<div class="whoq"><b>' + esc(L.q || '🕵️ מי אני?') + '</b>' + esc(whoT.r) + '</div>';
+    }
+  }
+  $('whoUI').innerHTML = q + '<div class="whoopts">' + opts.map(o => '<button class="chip pop" data-k="' + esc(o.k) + '"><span>' + esc(o.n) + '</span></button>').join('') + '</div>';
 }
 $('whoUI').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c || c.disabled || $('after').innerHTML) return;
-  if (c.dataset.k === whoT.k){
+  if (whoGood.includes(c.dataset.k)){
     c.classList.add('rightpick');
     let pts = whoWrong === 0 ? 100 : whoWrong === 1 ? 50 : 20;
     if (whoWrong === 0) { streak++; if (streak > 1) pts += Math.min(50, (streak - 1) * 10); } else streak = 0;
@@ -404,17 +434,25 @@ $('whoUI').addEventListener('click', e => {
     return finishWho();
   }
   c.classList.add('wrongpick'); c.disabled = true; whoWrong++; streak = 0; $('streakP').hidden = true; SND.bad();
-  if (whoWrong >= Math.min(2, LEVELS[lv].opts - 1)){
-    $('whoUI').querySelector('.chip[data-k="' + whoT.k + '"]').classList.add('rightpick');
-    $('msg').className = 'msg bad'; $('msg').textContent = 'זה ' + whoT.n + ' – בפעם הבאה תדעו! 💪'; return finishWho();
+  if (whoWrong >= Math.min(2, $('whoUI').querySelectorAll('.chip').length - 1)){
+    $('whoUI').querySelectorAll('.chip').forEach(b => { if (whoGood.includes(b.dataset.k)) b.classList.add('rightpick'); });
+    $('msg').className = 'msg bad'; $('msg').textContent = 'התשובה הנכונה מסומנת בירוק – בפעם הבאה תדעו! 💪'; return finishWho();
   }
-  $('msg').className = 'msg bad'; $('msg').textContent = 'לא הוא – נסו שוב!';
+  $('msg').className = 'msg bad'; $('msg').textContent = 'לא זה – נסו שוב!';
 });
 function finishWho(){
-  const p = whoT;
-  $('after').innerHTML = '<div class="reveal"><b>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : esc(p.n)) + '</b> · חי בערך ' + esc(p.y) + '</div>' +
-    '<div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < ROUNDS ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
-  $('nextB').addEventListener('click', () => { rnd++; if (rnd < ROUNDS) nextRound(); else endLevel(); });
+  const L = LEVELS[lv], p = whoT;
+  let h;
+  if (L.mode === 'chain'){
+    const ln = $('whoUI').querySelector('.link.next'); if (ln) { ln.classList.add('done'); ln.textContent = p.n; }
+    h = '<div class="reveal mishna"><b>📜 ' + esc(p.src) + '</b><p>' + esc(p.m) + '</p>' + (p.x ? '<div class="didyou"><b>הידעת?</b> ' + esc(p.x) + '</div>' : '') + '</div>';
+  } else {
+    h = '<div class="reveal"><b>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : esc(p.n)) + '</b>' + (p.y ? ' · 🗓️ ' + esc(p.y) : '') +
+      (L.mode === 'cat' && p.l ? '<small style="display:block;color:var(--muted)">' + esc(p.l) + '</small>' : '') +
+      (p.src ? '<small style="display:block;color:var(--muted)">📜 ' + esc(p.src) + '</small>' : '') + '</div>';
+  }
+  $('after').innerHTML = h + '<div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < RN() ? 'הלאה ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < RN()) nextRound(); else endLevel(); });
   setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
 }
 function finishRound(right){
@@ -422,11 +460,11 @@ function finishRound(right){
   const ord = right.map(k => cur.find(p => p.k === k));
   const fact = shuffle(ord.filter(p => p.f))[0];
   let h = '<div class="reveal"><b>הסדר הנכון:</b><ol>' + ord.map(p => '<li>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : '<b>' + esc(p.n) + '</b>') +
-    ' ' + badge(p) + '<small>' + (p.l ? esc(p.l) + ' · ' : '') + 'חי בערך ' + esc(p.y) + '</small></li>').join('') + '</ol>';
+    ' ' + badge(p) + '<small>' + (p.l ? esc(p.l) + ' · ' : '') + '🗓️ ' + esc(p.y) + '</small></li>').join('') + '</ol>';
   if (fact) h += '<div class="didyou"><b>הידעת? – ' + esc(fact.n) + ':</b> ' + esc(fact.f) + '</div>';
-  h += '</div><div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < ROUNDS ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  h += '</div><div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < RN() ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
   $('after').innerHTML = h;
-  $('nextB').addEventListener('click', () => { rnd++; if (rnd < ROUNDS) nextRound(); else endLevel(); });
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < RN()) nextRound(); else endLevel(); });
   setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
 }
 function endLevel(){

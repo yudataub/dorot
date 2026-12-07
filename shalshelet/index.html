@@ -1,0 +1,493 @@
+<!doctype html>
+<!-- kt-generated: catalog-kit/build_dorot_game.py | ef06f93e34776c8c | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
+<html lang="he" dir="rtl"><head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שלשלת המסורה – מסיני ועד יבנה | הקול החמישי</title>
+<meta name="description" content="משחק לילדים על שלשלת המסורה: משה קיבל תורה מסיני ומסרה ל…? בונים את השלשלת חוליה אחרי חוליה, מגלים מי אמר מה בפרקי אבות, ומכירים את תלמידי רבן יוחנן בן זכאי. שישה שלבים, נקודות, צלילים ומחמאות.">
+<meta property="og:title" content="שלשלת המסורה – משחק פרקי אבות">
+<meta property="og:description" content="משה קיבל תורה מסיני ומסרה ל…? בונים את שלשלת המסורה עד רבן יוחנן בן זכאי, ומגלים מי אמר מה בפרקי אבות.">
+<meta property="og:locale" content="he_IL">
+<link rel="canonical" href="https://www.kol-toda.co.il/dorot/shalshelet/">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf8ee;--card:#fff;--ink:#1f2433;--muted:#6b7280;--line:#e9e1cf;
+  --zugot:#0f766e;--tannaim:#1d4ed8;--amoraim:#7c3aed;--ok:#16a34a;--bad:#dc2626;--gold:#f59e0b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background-attachment:fixed;background-color:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:17px;line-height:1.5;
+  background-image:radial-gradient(circle at 10% 0%,#fde68a55 0,transparent 40%),radial-gradient(circle at 100% 30%,#c7d2fe55 0,transparent 40%)}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+header.top h1{font-size:1.25rem;margin:0;flex:1;font-weight:900}
+.pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.pill.score{border-color:var(--gold);color:#92400e}
+.iconbtn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-size:1.1rem}
+.screen{display:none}.screen.on{display:block}
+
+/* start */
+.heroimg{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:24px 24px 0 0;margin-bottom:-8px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 10px 30px #4338ca33}
+.hero h2{font-size:2rem;margin:0 0 6px;font-weight:900}
+.hero p{margin:0 auto;max-width:520px;opacity:.95}
+.namebox{margin:16px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.namebox input{font:inherit;font-size:1.05rem;padding:10px 14px;border-radius:14px;border:0;min-width:0;width:220px;text-align:center}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.legend span{border-radius:999px;padding:3px 12px;color:#fff;font-weight:700;font-size:.9rem}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:18px}
+.lv{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:right;position:relative;transition:transform .15s,box-shadow .15s}
+.lv:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 20px #0001}
+.lv:disabled{opacity:.5;cursor:not-allowed}
+.lv b{display:block;font-size:1.08rem}
+.lv small{color:var(--muted);display:block}
+.lv .stars{font-size:1.2rem;letter-spacing:2px;margin-top:4px}
+.lv .num{position:absolute;left:12px;top:10px;font-weight:900;color:#c7c2b6;font-size:1.6rem}
+
+/* game */
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ghead h2{margin:0;font-size:1.2rem}
+.progress{height:10px;background:#eee7d6;border-radius:99px;overflow:hidden;margin:8px 0 12px}
+.progress div{height:100%;background:linear-gradient(90deg,#f59e0b,#16a34a);width:0;transition:width .4s}
+.task{background:#fff;border:2px dashed #e0d6bf;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-weight:700;text-align:center}
+.board{display:flex;gap:10px;align-items:stretch}
+.arrow{width:34px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:.75rem;font-weight:800;color:var(--muted);padding:4px 0}
+.arrow .line{flex:1;width:6px;border-radius:9px;background:linear-gradient(#fbbf24,#7c3aed);margin:4px 0;position:relative}
+.arrow .line::after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top-color:#7c3aed}
+.slots{flex:1;display:flex;flex-direction:column;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;min-height:58px;border-radius:16px;border:2px dashed #d6ccb4;background:#fffdf7;padding:6px 8px;transition:background .2s,border-color .2s}
+.slot .no{width:32px;height:32px;flex:none;border-radius:50%;background:#efe7d3;display:grid;place-items:center;font-weight:900}
+.slot.filled{border-style:solid;border-color:#cbbf9f;background:#fff}
+.slot.good{border-color:var(--ok);background:#ecfdf3}
+.slot.good .no{background:var(--ok);color:#fff}
+.slot.wrong{border-color:var(--bad);background:#fef2f2;animation:shake .45s}
+.slot .ph{color:#b6ab92;font-weight:700}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.card{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:right;color:inherit;font-size:1.05rem;font-weight:800}
+.badge{font-size:.72rem;font-weight:800;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.e-zugot{background:var(--zugot)}.e-tannaim{background:var(--tannaim)}.e-amoraim{background:var(--amoraim)}.e-rishonim{background:#b45309}.e-avot{background:#a16207}.e-midbar{background:#c2410c}.e-shoftim{background:#4d7c0f}.e-malchut{background:#1d4ed8}.e-galut{background:#6b21a8}.e-ev{background:#be123c}.e-dor{background:#0f766e}.e-say{background:#0f766e}.e-acharonim{background:#0e7490}
+.hint{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0;min-height:60px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:1.05rem;font-weight:800;color:var(--ink);
+  box-shadow:0 4px 0 #e6dcc4;transition:transform .12s;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.chip:hover{transform:translateY(-2px)}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #e6dcc4}
+.chip.pop{animation:pop .3s}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:0;border-radius:16px;padding:12px 22px;font-size:1.08rem;font-weight:900;color:#fff;background:#1d4ed8;box-shadow:0 4px 0 #1e3a8a}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1e3a8a}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #166534}
+.btn:disabled,.btn.green:disabled,.btn.light:disabled{background:#d5dae3;color:#7b8494;border-color:#d5dae3;box-shadow:none;cursor:not-allowed;transform:none}
+[hidden]{display:none!important}
+.btn.light{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 #e6dcc4}
+.btn.gold{background:var(--gold);box-shadow:0 4px 0 #b45309}
+.msg{text-align:center;font-weight:900;font-size:1.25rem;min-height:1.9em;margin:10px 0}
+.msg.ok{color:var(--ok)}.msg.bad{color:#b45309}
+.reveal{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.reveal ol{margin:0;padding-inline-start:22px}
+.reveal li{margin:4px 0}
+.reveal li small{color:var(--muted);display:block;font-size:.85rem}
+.reveal a{color:#1d4ed8;font-weight:800}
+.whoq{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;font-size:1.12rem;line-height:1.75}
+.whoq b{display:block;font-size:1.3rem;color:#4338ca;margin-bottom:4px}
+.whoopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.whoopts .chip{width:100%}
+.chip.wrongpick{border-color:var(--bad);background:#fef2f2;opacity:.55;animation:shake .45s}
+.chip.rightpick{border-color:var(--ok);background:#ecfdf3;box-shadow:0 4px 0 #86efac}
+.whoname{display:block;font-size:1.6rem;font-weight:900;margin-top:4px}
+.chain{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.chain .link{background:linear-gradient(135deg,#fde68a,#fbbf24);border-radius:999px;padding:6px 18px;font-weight:900;box-shadow:0 3px 0 #d97706;animation:pop .35s}
+.chain .link.old{background:#f1ece0;box-shadow:none;color:#8a826f;font-weight:700;font-size:.9rem;padding:3px 14px;animation:none}
+.chain .link.next{background:#fff;border:3px dashed #f59e0b;box-shadow:none;color:#92400e}
+.chain .link.next.done{background:linear-gradient(135deg,#bbf7d0,#4ade80);border:0;color:#14532d;box-shadow:0 3px 0 #16a34a}
+.arrowdown{color:#d97706;font-size:.9rem;line-height:1}
+.mishna p{font-size:1.15rem;line-height:1.9;margin:6px 0 0}
+.didyou{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:10px 14px;margin-top:10px;font-size:.98rem}
+.didyou b{color:#92400e}
+
+/* level end */
+.endbox{background:#fff;border-radius:24px;padding:26px 18px;text-align:center;border:3px solid #fde68a;box-shadow:0 10px 30px #f59e0b22}
+.endbox .big{font-size:3rem;letter-spacing:6px}
+.endbox h2{margin:6px 0;font-size:1.7rem;font-weight:900}
+.endbox p{margin:6px 0}
+
+.float{position:fixed;font-weight:900;font-size:1.6rem;color:#16a34a;pointer-events:none;animation:up 1.1s forwards;z-index:50;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+
+.sig{margin:28px 0 10px;background:linear-gradient(135deg,#ecfeff,#eef2ff);border:2px solid #c7d2fe;border-radius:18px;padding:14px 16px;text-align:center;font-size:.95rem}
+.sig a{color:#1d4ed8;font-weight:800}
+.foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:6px}
+@media (max-width:480px){.hero h2{font-size:1.6rem}.card{font-size:.98rem}.chip{font-size:.98rem;padding:8px 11px}.btn{padding:11px 16px}}
+</style>
+<meta property="og:image" content="https://www.kol-toda.co.il/dorot/og/sr-dorot-shalshelet-index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.kol-toda.co.il/dorot/shalshelet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="הקול החמישי – יהודה טאוב">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.kol-toda.co.il/a.js"></script>
+</head><body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header class="top">
+    <h1>⏳ מי לפני מי?</h1>
+    <span class="pill score" id="scoreP">⭐ 0</span>
+    <button class="iconbtn" id="muteB" title="צלילים" aria-label="הפעלת או השתקת צלילים">🔊</button>
+    <a class="iconbtn" href="../" title="לציר הדורות" aria-label="לציר הדורות" style="text-decoration:none">🗺️</a>
+    <button class="iconbtn" id="homeB" title="לתפריט השלבים" aria-label="לתפריט השלבים">🏠</button>
+  </header>
+
+  <!-- start -->
+  <section class="screen on" id="sStart">
+    <img class="heroimg" src="img/hero.webp" width="1200" height="675" alt="משה רבנו יורד מההר עם הלוחות, ושני זקנים מלמדים תורה את תלמידיהם">
+    <div class="hero">
+      <h2>מי חי קודם?</h2>
+      <p>„משֶׁה קִבֵּל תּוֹרָה מִסִּינַי, וּמְסָרָהּ לִיהוֹשֻׁעַ…” – התורה שאנחנו לומדים עברה מדור לדור בשלשלת אחת. בואו נבנה אותה!<br>בכל סיבוב מקבלים כמה חכמים, ומסדרים אותם <b>מהקדום ביותר עד המאוחר ביותר</b>.</p>
+      <div class="namebox"><input id="nameI" maxlength="20" placeholder="מה השם שלך?" aria-label="השם שלך"></div>
+    </div>
+    <div class="legend">
+      <span class="e-galut">⛓️ בונים את השלשלת</span><span class="e-say">📜 מי אמר?</span><span class="e-tannaim">🌟 תלמידי רבן יוחנן בן זכאי</span>
+    </div>
+    <div class="levels" id="levels"></div>
+    <p class="foot" id="total"></p>
+  </section>
+
+  <!-- game -->
+  <section class="screen" id="sGame">
+    <div class="ghead"><h2 id="lvT"></h2><span class="pill" id="roundP"></span><span class="pill" id="streakP" hidden></span></div>
+    <div class="progress"><div id="prog"></div></div>
+    <div id="ordUI">
+    <div class="task">לחצו על החכמים לפי הסדר: <b>קודם מי שחי ראשון</b>, ובסוף מי שחי אחרון</div>
+    <div class="board">
+      <div class="arrow" aria-hidden="true"><span>קודם</span><div class="line"></div><span>אחר כך</span></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="pool" id="pool"></div>
+    </div>
+    <div id="whoUI" hidden></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="actions" id="acts">
+      <button class="btn green" id="checkB" disabled>✔ בדיקה</button>
+      <button class="btn light" id="hintB">💡 רמז</button>
+      <button class="btn light" id="clearB">↺ להתחיל מחדש</button>
+    </div>
+    <div id="after"></div>
+  </section>
+
+  <!-- level end -->
+  <section class="screen" id="sEnd"><div class="endbox" id="endbox"></div></section>
+
+  <div class="sig">📚 עוד חומרי לימוד על גדולי ישראל – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/gedolim/" target="_blank" rel="noopener">גדולי ישראל לדורותיהם</a>
+    · <a href="https://www.kol-toda.co.il/dorot/" target="_blank" rel="noopener">ציר הדורות</a><br>
+    המאגר המלא: <a href="https://www.kol-toda.co.il/" target="_blank" rel="noopener">https://www.kol-toda.co.il/</a></div>
+  <p class="foot">השלשלת והמאמרים לפי פרקי אבות פרק א ופרק ב משניות ח–ט, מילה במילה.</p>
+</div>
+
+<script>
+const P = [{"k":"s10","n":"אבטליון","e":"say","r":"„חֲכָמִים, הִזָּהֲרוּ בְדִבְרֵיכֶם”","src":"משנה אבות א, יא","y":"","u":"","f":"","l":""},{"k":"s2","n":"אנטיגנוס איש סוכו","e":"say","r":"„אַל תִּהְיוּ כַעֲבָדִים הַמְשַׁמְּשִׁין אֶת הָרַב עַל מְנָת לְקַבֵּל פְּרָס”","src":"משנה אבות א, ג","y":"","u":"","f":"","l":""},{"k":"s0","n":"אנשי כנסת הגדולה","e":"say","r":"„הֱווּ מְתוּנִים בַּדִּין, וְהַעֲמִידוּ תַלְמִידִים הַרְבֵּה, וַעֲשׂוּ סְיָג לַתּוֹרָה”","src":"משנה אבות א, א","y":"","u":"","f":"","l":""},{"k":"s11","n":"הלל","e":"say","r":"„הֱוֵי מִתַּלְמִידָיו שֶׁל אַהֲרֹן, אוֹהֵב שָׁלוֹם וְרוֹדֵף שָׁלוֹם, אוֹהֵב אֶת הַבְּרִיּוֹת וּמְקָרְבָן לַתּוֹרָה”","src":"משנה אבות א, יב","y":"","u":"","f":"","l":""},{"k":"s12","n":"הלל","e":"say","r":"„אִם אֵין אֲנִי לִי, מִי לִי. וּכְשֶׁאֲנִי לְעַצְמִי, מָה אֲנִי. וְאִם לֹא עַכְשָׁיו, אֵימָתָי”","src":"משנה אבות א, יד","y":"","u":"","f":"","l":""},{"k":"s7","n":"יהודה בן טבאי","e":"say","r":"„אַל תַּעַשׂ עַצְמְךָ כְעוֹרְכֵי הַדַּיָּנִין”","src":"משנה אבות א, ח","y":"","u":"","f":"","l":""},{"k":"s5","n":"יהושע בן פרחיה","e":"say","r":"„עֲשֵׂה לְךָ רַב, וּקְנֵה לְךָ חָבֵר, וֶהֱוֵי דָן אֶת כָּל הָאָדָם לְכַף זְכוּת”","src":"משנה אבות א, ו","y":"","u":"","f":"","l":""},{"k":"s4","n":"יוסי בן יוחנן","e":"say","r":"„יְהִי בֵיתְךָ פָתוּחַ לִרְוָחָה, וְיִהְיוּ עֲנִיִּים בְּנֵי בֵיתֶךָ”","src":"משנה אבות א, ה","y":"","u":"","f":"","l":""},{"k":"s3","n":"יוסי בן יועזר","e":"say","r":"„יְהִי בֵיתְךָ בֵית וַעַד לַחֲכָמִים, וֶהֱוֵי מִתְאַבֵּק בַּעֲפַר רַגְלֵיהֶם, וֶהֱוֵי שׁוֹתֶה בְצָמָא אֶת דִּבְרֵיהֶם”","src":"משנה אבות א, ד","y":"","u":"","f":"","l":""},{"k":"c0","n":"משה רבנו","e":"link","t":0,"l":"משנה אבות א, א","h":"","y":"","u":"","f":""},{"k":"s6","n":"נתאי הארבלי","e":"say","r":"„הַרְחֵק מִשָּׁכֵן רָע, וְאַל תִּתְחַבֵּר לָרָשָׁע, וְאַל תִּתְיָאֵשׁ מִן הַפֻּרְעָנוּת”","src":"משנה אבות א, ז","y":"","u":"","f":"","l":""},{"k":"tp0","n":"רבי אליעזר בן הורקנוס","e":"talmid","r":"רבן יוחנן בן זכאי שיבח את תלמידו: „בּוֹר סוּד שֶׁאֵינוֹ מְאַבֵּד טִפָּה”","src":"משנה אבות ב, ח","y":"","u":"","f":"","l":""},{"k":"tw0","n":"רבי אליעזר בן הורקנוס","e":"talmid","r":"רבן יוחנן בן זכאי שאל: איזוהי דרך ישרה שידבק בה האדם? התלמיד ענה: „עַיִן טוֹבָה”","src":"משנה אבות ב, ט","y":"","u":"","f":"","l":""},{"k":"tp4","n":"רבי אלעזר בן ערך","e":"talmid","r":"רבן יוחנן בן זכאי שיבח את תלמידו: „מַעְיָן הַמִּתְגַּבֵּר”","src":"משנה אבות ב, ח","y":"","u":"","f":"","l":""},{"k":"tw4","n":"רבי אלעזר בן ערך","e":"talmid","r":"רבן יוחנן בן זכאי שאל: איזוהי דרך ישרה שידבק בה האדם? התלמיד ענה: „לֵב טוֹב”","src":"משנה אבות ב, ט","y":"","u":"","f":"","l":""},{"k":"tp1","n":"רבי יהושע בן חנניה","e":"talmid","r":"רבן יוחנן בן זכאי שיבח את תלמידו: „אַשְׁרֵי יוֹלַדְתּוֹ”","src":"משנה אבות ב, ח","y":"","u":"","f":"","l":""},{"k":"tw1","n":"רבי יהושע בן חנניה","e":"talmid","r":"רבן יוחנן בן זכאי שאל: איזוהי דרך ישרה שידבק בה האדם? התלמיד ענה: „חָבֵר טוֹב”","src":"משנה אבות ב, ט","y":"","u":"","f":"","l":""},{"k":"tp2","n":"רבי יוסי הכהן","e":"talmid","r":"רבן יוחנן בן זכאי שיבח את תלמידו: „חָסִיד”","src":"משנה אבות ב, ח","y":"","u":"","f":"","l":""},{"k":"tw2","n":"רבי יוסי הכהן","e":"talmid","r":"רבן יוחנן בן זכאי שאל: איזוהי דרך ישרה שידבק בה האדם? התלמיד ענה: „שָׁכֵן טוֹב”","src":"משנה אבות ב, ט","y":"","u":"","f":"","l":""},{"k":"tp3","n":"רבי שמעון בן נתנאל","e":"talmid","r":"רבן יוחנן בן זכאי שיבח את תלמידו: „יְרֵא חֵטְא”","src":"משנה אבות ב, ח","y":"","u":"","f":"","l":""},{"k":"tw3","n":"רבי שמעון בן נתנאל","e":"talmid","r":"רבן יוחנן בן זכאי שאל: איזוהי דרך ישרה שידבק בה האדם? התלמיד ענה: „הָרוֹאֶה אֶת הַנּוֹלָד”","src":"משנה אבות ב, ט","y":"","u":"","f":"","l":""},{"k":"s14","n":"רבן יוחנן בן זכאי","e":"say","r":"„אִם לָמַדְתָּ תוֹרָה הַרְבֵּה, אַל תַּחֲזִיק טוֹבָה לְעַצְמְךָ, כִּי לְכָךְ נוֹצָרְתָּ”","src":"משנה אבות ב, ח","y":"","u":"","f":"","l":""},{"k":"s13","n":"שמאי","e":"say","r":"„עֲשֵׂה תוֹרָתְךָ קֶבַע. אֱמֹר מְעַט וַעֲשֵׂה הַרְבֵּה, וֶהֱוֵי מְקַבֵּל אֶת כָּל הָאָדָם בְּסֵבֶר פָּנִים יָפוֹת”","src":"משנה אבות א, טו","y":"","u":"","f":"","l":""},{"k":"s8","n":"שמעון בן שטח","e":"say","r":"„הֱוֵי מַרְבֶּה לַחְקֹר אֶת הָעֵדִים, וֶהֱוֵי זָהִיר בִּדְבָרֶיךָ, שֶׁמָּא מִתּוֹכָם יִלְמְדוּ לְשַׁקֵּר”","src":"משנה אבות א, ט","y":"","u":"","f":"","l":""},{"k":"s1","n":"שמעון הצדיק","e":"say","r":"„עַל שְׁלשָׁה דְבָרִים הָעוֹלָם עוֹמֵד, עַל הַתּוֹרָה וְעַל הָעֲבוֹדָה וְעַל גְּמִילוּת חֲסָדִים”","src":"משנה אבות א, ב","y":"","u":"","f":"","l":""},{"k":"s9","n":"שמעיה","e":"say","r":"„אֱהֹב אֶת הַמְּלָאכָה, וּשְׂנָא אֶת הָרַבָּנוּת, וְאַל תִּתְוַדַּע לָרָשׁוּת”","src":"משנה אבות א, י","y":"","u":"","f":"","l":""},{"k":"c1","n":"יהושע בן נון","e":"link","t":1,"l":"משנה אבות א, א","h":"","y":"","u":"","f":""},{"k":"c2","n":"הזקנים","e":"link","t":2,"l":"משנה אבות א, א","h":"","y":"","u":"","f":""},{"k":"c3","n":"הנביאים","e":"link","t":3,"l":"משנה אבות א, א","h":"","y":"","u":"","f":""},{"k":"c4","n":"אנשי כנסת הגדולה","e":"link","t":4,"l":"משנה אבות א, א","h":"","y":"","u":"","f":""},{"k":"c5","n":"שמעון הצדיק","e":"link","t":5,"l":"משנה אבות א, ב","h":"","y":"","u":"","f":""},{"k":"c6","n":"אנטיגנוס איש סוכו","e":"link","t":6,"l":"משנה אבות א, ג","h":"","y":"","u":"","f":""},{"k":"c7","n":"יוסי בן יועזר ויוסי בן יוחנן","e":"link","t":7,"l":"משנה אבות א, ד","h":"","y":"","u":"","f":""},{"k":"c8","n":"יהושע בן פרחיה ונתאי הארבלי","e":"link","t":8,"l":"משנה אבות א, ו","h":"","y":"","u":"","f":""},{"k":"c9","n":"יהודה בן טבאי ושמעון בן שטח","e":"link","t":9,"l":"משנה אבות א, ח","h":"","y":"","u":"","f":""},{"k":"c10","n":"שמעיה ואבטליון","e":"link","t":10,"l":"משנה אבות א, י","h":"","y":"","u":"","f":""},{"k":"c11","n":"הלל ושמאי","e":"link","t":11,"l":"משנה אבות א, יב","h":"","y":"","u":"","f":""},{"k":"c12","n":"רבן יוחנן בן זכאי","e":"link","t":12,"l":"משנה אבות ב, ח","h":"","y":"","u":"","f":""},{"k":"c13","n":"חמשת תלמידיו – רבי אליעזר, רבי יהושע וחבריהם","e":"link","t":13,"l":"משנה אבות ב, ח","h":"","y":"","u":"","f":""}];
+const CFG = {"era":{"say":["📜","פרקי אבות"],"talmid":["🌟","תלמיד"],"link":["⛓️","חוליה"]},"span":"מסיני ועד יבנה","chain":[{"n":"משה רבנו","src":"משנה אבות א, א","m":"משֶׁה קִבֵּל תּוֹרָה מִסִּינַי"},{"n":"יהושע בן נון","ask":"משה קיבל תורה מסיני – ולמי מסר אותה?","src":"משנה אבות א, א","m":"משֶׁה קִבֵּל תּוֹרָה מִסִּינַי, וּמְסָרָהּ לִיהוֹשֻׁעַ","x":"יהושע היה תלמידו המובהק של משה רבנו, ואחריו הנהיג את ישראל והכניס אותם לארץ."},{"n":"הזקנים","ask":"ויהושע – למי מסר?","src":"משנה אבות א, א","m":"וִיהוֹשֻׁעַ לִזְקֵנִים","x":"הזקנים הם החכמים שהאריכו ימים אחרי יהושע, ובימיהם היו השופטים."},{"n":"הנביאים","ask":"והזקנים – למי מסרו?","src":"משנה אבות א, א","m":"וּזְקֵנִים לִנְבִיאִים","x":"מהנביאים ששמרו על התורה: שמואל, אליהו, אלישע, ישעיהו וירמיהו – עד חגי, זכריה ומלאכי."},{"n":"אנשי כנסת הגדולה","ask":"והנביאים – למי מסרו?","src":"משנה אבות א, א","m":"וּנְבִיאִים מְסָרוּהָ לְאַנְשֵׁי כְנֶסֶת הַגְּדוֹלָה. הֵם אָמְרוּ שְׁלשָׁה דְבָרִים, הֱווּ מְתוּנִים בַּדִּין, וְהַעֲמִידוּ תַלְמִידִים הַרְבֵּה, וַעֲשׂוּ סְיָג לַתּוֹרָה","x":"אנשי כנסת הגדולה היו בתחילת ימי בית שני, ועזרא הסופר עמד בראשם."},{"n":"שמעון הצדיק","ask":"מי היה משיירי (מאחרוני) כנסת הגדולה?","src":"משנה אבות א, ב","m":"שִׁמְעוֹן הַצַּדִּיק הָיָה מִשְּׁיָרֵי כְנֶסֶת הַגְּדוֹלָה. הוּא הָיָה אוֹמֵר, עַל שְׁלשָׁה דְבָרִים הָעוֹלָם עוֹמֵד, עַל הַתּוֹרָה וְעַל הָעֲבוֹדָה וְעַל גְּמִילוּת חֲסָדִים","x":"שמעון הצדיק שימש כהן גדול ארבעים שנה."},{"n":"אנטיגנוס איש סוכו","ask":"מי קיבל משמעון הצדיק?","src":"משנה אבות א, ג","m":"אַנְטִיגְנוֹס אִישׁ סוֹכוֹ קִבֵּל מִשִּׁמְעוֹן הַצַּדִּיק. הוּא הָיָה אוֹמֵר, אַל תִּהְיוּ כַעֲבָדִים הַמְשַׁמְּשִׁין אֶת הָרַב עַל מְנָת לְקַבֵּל פְּרָס, אֶלָּא הֱווּ כַעֲבָדִים הַמְשַׁמְּשִׁין אֶת הָרַב שֶׁלֹּא עַל מְנָת לְקַבֵּל פְּרָס, וִיהִי מוֹרָא שָׁמַיִם עֲלֵיכֶם"},{"n":"יוסי בן יועזר ויוסי בן יוחנן","ask":"מי קיבלו מאנטיגנוס? (הזוג הראשון)","src":"משנה אבות א, ד","m":"יוֹסֵי בֶן יוֹעֶזֶר אִישׁ צְרֵדָה וְיוֹסֵי בֶן יוֹחָנָן אִישׁ יְרוּשָׁלַיִם קִבְּלוּ מֵהֶם. יוֹסֵי בֶן יוֹעֶזֶר אִישׁ צְרֵדָה אוֹמֵר, יְהִי בֵיתְךָ בֵית וַעַד לַחֲכָמִים, וֶהֱוֵי מִתְאַבֵּק בַּעֲפַר רַגְלֵיהֶם, וֶהֱוֵי שׁוֹתֶה בְצָמָא אֶת דִּבְרֵיהֶם","x":"מכאן מתחילה תקופת הזוגות: חמישה זוגות, ובכל זוג אחד היה נשיא והשני אב בית דין."},{"n":"יהושע בן פרחיה ונתאי הארבלי","ask":"מי קיבלו מהזוג הראשון? (הזוג השני)","src":"משנה אבות א, ו","m":"יְהוֹשֻׁעַ בֶּן פְּרַחְיָה וְנִתַּאי הָאַרְבֵּלִי קִבְּלוּ מֵהֶם. יְהוֹשֻׁעַ בֶּן פְּרַחְיָה אוֹמֵר, עֲשֵׂה לְךָ רַב, וּקְנֵה לְךָ חָבֵר, וֶהֱוֵי דָן אֶת כָּל הָאָדָם לְכַף זְכוּת"},{"n":"יהודה בן טבאי ושמעון בן שטח","ask":"מי קיבלו מהזוג השני? (הזוג השלישי)","src":"משנה אבות א, ח","m":"יְהוּדָה בֶן טַבַּאי וְשִׁמְעוֹן בֶּן שָׁטָח קִבְּלוּ מֵהֶם","x":"שמעון בן שטח היה אחיה של שלומית המלכה, ובימיו ירדו גשמים בעיתם וגדלו חיטים כגודל כליות."},{"n":"שמעיה ואבטליון","ask":"מי קיבלו מהזוג השלישי? (הזוג הרביעי)","src":"משנה אבות א, י","m":"שְׁמַעְיָה וְאַבְטַלְיוֹן קִבְּלוּ מֵהֶם. שְׁמַעְיָה אוֹמֵר, אֱהֹב אֶת הַמְּלָאכָה, וּשְׂנָא אֶת הָרַבָּנוּת, וְאַל תִּתְוַדַּע לָרָשׁוּת","x":"הלל הזקן, בצעירותו, טיפס על גג בית המדרש של שמעיה ואבטליון בשלג כדי לשמוע את דבריהם."},{"n":"הלל ושמאי","ask":"מי קיבלו מהזוג הרביעי? (הזוג החמישי)","src":"משנה אבות א, יב","m":"הִלֵּל וְשַׁמַּאי קִבְּלוּ מֵהֶם. הִלֵּל אוֹמֵר, הֱוֵי מִתַּלְמִידָיו שֶׁל אַהֲרֹן, אוֹהֵב שָׁלוֹם וְרוֹדֵף שָׁלוֹם, אוֹהֵב אֶת הַבְּרִיּוֹת וּמְקָרְבָן לַתּוֹרָה"},{"n":"רבן יוחנן בן זכאי","ask":"מי קיבל מהלל ומשמאי?","src":"משנה אבות ב, ח","m":"רַבָּן יוֹחָנָן בֶּן זַכַּאי קִבֵּל מֵהִלֵּל וּמִשַּׁמָּאי. הוּא הָיָה אוֹמֵר, אִם לָמַדְתָּ תוֹרָה הַרְבֵּה, אַל תַּחֲזִיק טוֹבָה לְעַצְמְךָ, כִּי לְכָךְ נוֹצָרְתָּ","x":"רבן יוחנן בן זכאי היה הקטן שבתלמידי הלל. בזמן החורבן ביקש מאספסיינוס: \"תן לי יבנה וחכמיה\" – וכך ניצלה התורה."},{"n":"חמשת תלמידיו – רבי אליעזר, רבי יהושע וחבריהם","ask":"ולמי מסר רבן יוחנן בן זכאי?","src":"משנה אבות ב, ח","m":"חֲמִשָּׁה תַלְמִידִים הָיוּ לוֹ לְרַבָּן יוֹחָנָן בֶּן זַכַּאי, וְאֵלּוּ הֵן, רַבִּי אֱלִיעֶזֶר בֶּן הוֹרְקְנוֹס, וְרַבִּי יְהוֹשֻׁעַ בֶּן חֲנַנְיָה, וְרַבִּי יוֹסֵי הַכֹּהֵן, וְרַבִּי שִׁמְעוֹן בֶּן נְתַנְאֵל, וְרַבִּי אֶלְעָזָר בֶּן עֲרָךְ","x":"מכאן והלאה – תקופת התנאים. רבי עקיבא היה תלמידם של רבי אליעזר ורבי יהושע."}],"decoys":["אברהם אבינו","דוד המלך","שלמה המלך","רבי עקיבא","רבי יהודה הנשיא","רבי מאיר","יוסף הצדיק","אהרן הכהן"],"hint":"💡 ליד כל חוליה כתוב איפה היא בפרקי אבות – משנה מוקדמת יותר, חוליה מוקדמת יותר","levels":[{"t":"מסיני ועד כנסת הגדולה","d":"משה קיבל תורה מסיני ומסרה ל…?","mode":"chain","from":0,"to":4},{"t":"שמעון הצדיק והזוג הראשון","d":"ממשיכים לבנות את השלשלת","mode":"chain","from":4,"to":8},{"t":"עד רבן יוחנן בן זכאי","d":"הזוגות, הלל ושמאי, ויבנה","mode":"chain","from":8,"to":13},{"t":"מי אמר?","d":"מאמר מפרקי אבות – ומי אמר אותו?","mode":"who","opts":3,"pool":["say"],"q":"📜 מי אמר?","rounds":6},{"t":"תלמידי רבן יוחנן בן זכאי","d":"על איזה תלמיד זה נאמר?","mode":"who","opts":4,"pool":["talmid"],"q":"🌟 על מי זה נאמר?","rounds":5},{"t":"אלוף השלשלת 🏆","d":"מסדרים שש חוליות מהשלשלת לפי הסדר","n":6,"pool":["link"],"gap":1}]};
+const ERA = CFG.era;
+const LEVELS = CFG.levels || ([
+  {t:'שלוש תקופות', d:'זוג, תנא ואמורא – מי היה קודם?', n:3, pool:['zugot','tannaim','amoraim'], gap:3, mix:true},
+  {t:'ארבעה בתור', d:'ארבעה חכמים מתקופות רחוקות', n:4, pool:['zugot','tannaim','amoraim'], gap:3},
+  {t:'עולם התנאים', d:'ארבעה תנאים מדורות שונים', n:4, pool:['tannaim'], gap:1},
+  {t:'עולם האמוראים', d:'ארבעה אמוראים מדורות שונים', n:4, pool:['amoraim'], gap:1},
+  {t:'מהזוגות עד התלמוד', d:'חמישה חכמים מכל התקופות', n:5, pool:['zugot','tannaim','amoraim'], gap:1.5},
+  {t:'אלוף הדורות 🏆', d:'שישה חכמים – רק לאלופים!', n:6, pool:['zugot','tannaim','amoraim'], gap:1}
+]);
+const ROUNDS = 5;
+const PRAISE = ['כל הכבוד','מצוין','יפה מאוד','אלוף','ממש תלמיד חכם','איזה סדר','מדויק','נפלא','בדיוק ככה','גאוני'];
+const PRAISE_E = ['🌟','👏','🎉','💪','🏅','✨','🔥','😊'];
+const LEVEL_PRAISE = ['עברת את השלב בהצלחה!','אתה מכיר את הדורות כמו ספר פתוח!','ככה לומדים – דור אחרי דור!','המסורת עוברת דרכך!'];
+const TRY = ['כמעט! החכמים במקום הנכון נשארו ירוקים – נסו לסדר את השאר','עוד קצת! מי מהם למד אצל מי?','לא נורא, ככה לומדים. נסו שוב'];
+
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem('dorot-order-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+               set(k,v){try{localStorage.setItem('dorot-order-'+k,JSON.stringify(v))}catch(e){}}};
+let score = store.get('score',0), stars = store.get('stars',{}), muted = store.get('muted',false);
+let name = store.get('name','');
+let lv, rnd, cur, placed, locked, tries, hinted, streak = 0, lvScore, lvMax, used;
+
+/* ---------- sounds (Web Audio, no files) ---------- */
+let ac;
+function tone(seq, type){
+  if (muted) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();
+    let t = ac.currentTime + .03;
+    seq.forEach(([fs, d]) => { fs.forEach((f, j) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || (j ? 'sine' : 'triangle'); o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      const v = j ? .08 : .18;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d * .97);
+      o.start(t); o.stop(t + d);
+    }); t += d; });
+  }catch(e){}
+}
+const N = {G4:392,A4:440,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047,D6:1175,E6:1319,G6:1568};
+const SND = {
+  tap: () => tone([[[N.G5 + Math.random()*120], .07]]),
+  back: () => tone([[[N.E5], .06], [[N.C5], .07]]),
+  good: s => tone([[[N.C5], .1], [[N.E5], .1], [[N.G5], .1], [[s > 2 ? N.E6 : N.C6, N.G5], .35]]),
+  bad: () => tone([[[N.A4], .16], [[330], .26]], 'sine'),
+  level: () => tone([[[N.G4], .13], [[N.C5], .13], [[N.E5], .13], [[N.G5, N.C5], .3], [[N.E5], .12], [[N.G5], .12], [[N.C6, N.E5, N.G5], .7]]),
+  grand: () => tone([[[N.C5], .1], [[N.E5], .1], [[N.G5], .1], [[N.C6], .1], [[N.G5], .1], [[N.C6], .1], [[N.E6, N.C6], .35], [[N.D6, N.G5], .15], [[N.E6, N.G5], .15], [[N.G6, N.C6, N.E6], 1.1]])
+};
+
+/* ---------- confetti ---------- */
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function confetti(n){
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#f59e0b','#16a34a','#1d4ed8','#7c3aed','#ef4444','#06b6d4','#fde047'];
+  for (let i = 0; i < n; i++) parts.push({x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*.4, vx: (Math.random()-.5)*4, vy: 2 + Math.random()*4,
+    r: 4 + Math.random()*6, c: cols[i % cols.length], a: Math.random()*6, va: (Math.random()-.5)*.3});
+  if (!raf) loop();
+}
+function loop(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); cx.restore(); });
+  parts = parts.filter(p => p.y < cv.height + 30);
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), 0);
+}
+function floatText(txt, el){
+  const r = (el || $('msg')).getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'float'; f.textContent = txt; f.style.left = (r.left + r.width/2 - 30) + 'px'; f.style.top = (r.top - 10) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
+}
+
+/* ---------- helpers ---------- */
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const badge = p => '<span class="badge e-' + p.e + '">' + ERA[p.e][0] + ' ' + ERA[p.e][1] + '</span>';
+const who = () => name ? ', ' + name : '';
+function setScore(add){ score = Math.max(0, score + add); store.set('score', score); $('scoreP').textContent = '⭐ ' + score; }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo({top: 0, behavior: 'smooth'}); }
+
+// far enough apart, and (when death years are known) whoever was born first also died first – no arguable order
+const ok = (out, p, L) => out.every(o => Math.abs(o.t - p.t) >= L.gap && (o.d == null || p.d == null || (o.t - p.t) * (o.d - p.d) > 0));
+function makeRound(L){
+  for (let tryN = 0; tryN < 400; tryN++){
+    let pool = shuffle(P.filter(p => L.pool.includes(p.e) && !used.has(p.k)));
+    if (pool.length < L.n * 2) { used.clear(); pool = shuffle(P.filter(p => L.pool.includes(p.e))); }
+    const out = [];
+    if (L.need) for (const [e, cnt] of Object.entries(L.need)) for (let q = 0; q < cnt; q++) { const c = pool.find(p => p.e === e && !out.includes(p) && ok(out, p, L)); if (c) out.push(c); }
+    if (L.mix) for (const e of L.pool) { const c = pool.find(p => p.e === e && ok(out, p, L)); if (c) out.push(c); }
+    for (const p of pool) { if (out.length >= L.n) break; if (!out.includes(p) && ok(out, p, L)) out.push(p); }
+    if (out.length === L.n && (!L.need || Object.entries(L.need).every(([e, cnt]) => out.filter(p => p.e === e).length >= cnt))) { out.forEach(p => used.add(p.k)); return out; }
+    if (tryN === 200) used.clear();   // the rare generations ran out: allow repeats
+  }
+  return shuffle(P.filter(p => L.pool.includes(p.e))).slice(0, L.n);
+}
+
+/* ---------- start screen ---------- */
+function renderLevels(){
+  let h = '', total = 0;
+  LEVELS.forEach((L, i) => {
+    const s = stars[i] || 0; total += s;
+    const open = i === 0 || (stars[i-1] || 0) > 0;
+    h += '<button class="lv" data-i="' + i + '"' + (open ? '' : ' disabled') + '><span class="num">' + (i+1) + '</span><b>' + (open ? '' : '🔒 ') + esc(L.t) + '</b><small>' + esc(L.d) + '</small>' +
+      '<div class="stars">' + '★'.repeat(s) + '<span style="color:#ddd4bf">' + '★'.repeat(3 - s) + '</span></div></button>';
+  });
+  $('levels').innerHTML = h;
+  $('total').textContent = total ? 'אספת ' + total + ' כוכבים מתוך ' + LEVELS.length*3 + ' · כל שלב נפתח אחרי שעוברים את השלב שלפניו' : 'כל שלב נפתח אחרי שעוברים את השלב שלפניו';
+}
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b && !b.disabled) startLevel(+b.dataset.i); });
+$('nameI').value = name;
+$('nameI').addEventListener('input', () => { name = $('nameI').value.trim(); store.set('name', name); });
+
+/* ---------- game ---------- */
+function startLevel(i){
+  lv = i; rnd = 0; lvScore = 0; lvMax = 0; used = new Set(); streak = 0;
+  $('lvT').textContent = 'שלב ' + (i+1) + ': ' + LEVELS[i].t;
+  show('sGame'); nextRound();
+}
+function nextRound(){
+  const L = LEVELS[lv];
+  $('ordUI').hidden = !!L.mode; $('whoUI').hidden = !L.mode;
+  if (L.mode) return whoRound(L);
+  cur = makeRound(L); placed = Array(L.n).fill(null); locked = Array(L.n).fill(false); tries = 0; hinted = false;
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + RN();
+  $('prog').style.width = (rnd / RN() * 100) + '%';
+  $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = false;
+  $('hintB').disabled = false;
+  draw(true);
+}
+function draw(first){
+  const L = LEVELS[lv];
+  let s = '';
+  placed.forEach((k, i) => {
+    const p = k && cur.find(x => x.k === k);
+    s += '<div class="slot' + (p ? ' filled' : '') + (locked[i] ? ' good' : '') + '" data-i="' + i + '"><span class="no">' + (locked[i] ? '✓' : i+1) + '</span>' +
+      (p ? '<button class="card" data-i="' + i + '"' + (locked[i] ? ' disabled' : '') + ' aria-label="להחזיר את ' + esc(p.n) + '">' + esc(p.n) + ' ' + badge(p) + (hinted ? '<span class="hint">' + esc(p.h || p.l) + '</span>' : '') + '</button>'
+         : '<span class="ph">' + (i === 0 ? 'מי היה הכי קודם?' : i === L.n - 1 ? 'מי היה הכי מאוחר?' : '…') + '</span>') + '</div>';
+  });
+  $('slots').innerHTML = s;
+  const left = cur.filter(p => !placed.includes(p.k));
+  $('pool').innerHTML = left.map(p => '<button class="chip' + (first ? ' pop' : '') + '" data-k="' + p.k + '"><span>' + esc(p.n) + '</span>' + badge(p) +
+    (hinted ? '<span class="hint">' + esc(p.h || p.l) + '</span>' : '') + '</button>').join('');
+  $('checkB').disabled = placed.includes(null);
+}
+$('pool').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const i = placed.indexOf(null); if (i < 0) return;
+  placed[i] = c.dataset.k; SND.tap(); draw();
+  if (!placed.includes(null)) $('checkB').focus();
+});
+$('slots').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if (!c || c.disabled) return;
+  const i = +c.dataset.i; if (locked[i]) return;
+  placed[i] = null; SND.back(); draw();
+});
+$('clearB').addEventListener('click', () => { placed = placed.map((k, i) => locked[i] ? k : null); SND.back(); draw(); });
+$('hintB').addEventListener('click', () => {
+  if (hinted) return; hinted = true; $('hintB').disabled = true; SND.tap(); draw();
+  $('msg').className = 'msg'; $('msg').textContent = CFG.hint || '💡 ליד כל חכם כתוב באיזה דור חי. דור ראשון – קודם לדור שני';
+});
+$('checkB').addEventListener('click', check);
+
+function check(){
+  const L = LEVELS[lv], right = cur.slice().sort((a, b) => a.t - b.t).map(p => p.k);
+  tries++;
+  let good = 0;
+  placed.forEach((k, i) => { if (k === right[i]) { locked[i] = true; good++; } });
+  const max = 100; if (tries === 1) lvMax += max;
+  if (good === L.n){
+    let pts = tries === 1 ? 100 : tries === 2 ? 60 : 30;
+    if (hinted) pts = Math.round(pts * .7);
+    if (tries === 1) { streak++; if (streak > 1) pts += Math.min(50, (streak - 1) * 10); } else streak = 0;
+    lvScore += pts; setScore(pts);
+    draw();
+    SND.good(streak);
+    const m = pick(PRAISE) + who() + '! ' + pick(PRAISE_E);
+    $('msg').className = 'msg ok'; $('msg').textContent = m;
+    floatText('+' + pts);
+    if (streak >= 3) confetti(60);
+    $('streakP').hidden = streak < 2; $('streakP').textContent = '🔥 ' + streak + ' ברצף';
+    finishRound(right);
+    return;
+  }
+  // wrong: the right ones stay (green, locked); the wrong ones go back to the pool
+  SND.bad(); streak = 0; $('streakP').hidden = true;
+  document.querySelectorAll('.slot').forEach((el, i) => { if (!locked[i]) el.classList.add('wrong'); });
+  if (tries >= 3){
+    placed = right.slice(); locked = locked.map(() => true);
+    setTimeout(() => { draw(); $('msg').className = 'msg bad'; $('msg').textContent = 'זה הסדר הנכון – בפעם הבאה תצליחו! 💪'; finishRound(right); }, 650);
+    return;
+  }
+  setTimeout(() => {
+    placed = placed.map((k, i) => locked[i] ? k : null); draw();
+    $('msg').className = 'msg bad';
+    $('msg').textContent = (good ? good + ' במקום הנכון! ' : '') + TRY[tries - 1] + (tries === 2 && !hinted ? ' (אפשר גם לבקש 💡 רמז)' : '');
+  }, 650);
+}
+/* ---------- quiz levels (7.12.2026, the user): one engine, three kinds –
+   who:   a short text (his role / a saying), choose the person
+   cat:   a person, choose the category (king / prophet / judge); p.c = the right keys
+   chain: build the chain of the tradition link by link (CFG.chain), from Sinai on ---------- */
+let whoT, whoWrong, whoGood, chainAt;
+function RN(){ const L = LEVELS[lv]; return L.mode === 'chain' ? L.to - L.from : (L.rounds || ROUNDS); }
+function whoRound(L){
+  $('roundP').textContent = 'סיבוב ' + (rnd+1) + ' מתוך ' + RN();
+  $('prog').style.width = (rnd / RN() * 100) + '%';
+  $('msg').textContent = ''; $('msg').className = 'msg'; $('after').innerHTML = ''; $('acts').hidden = true;
+  whoWrong = 0; lvMax += 100;
+  let q, opts;
+  if (L.mode === 'chain'){
+    const C = CFG.chain; chainAt = L.from + rnd + 1; const right = C[chainAt];
+    const later = C.slice(chainAt + 1).map(c => c.n), decoys = (CFG.decoys || []).filter(n => !C.some(c => c.n === n));
+    const wrong = shuffle(later).slice(0, 1).concat(shuffle(decoys)).filter((n, i, a) => a.indexOf(n) === i && n !== right.n).slice(0, (L.opts || 3) - 1);
+    opts = shuffle([right.n].concat(wrong)).map(n => ({k: n, n: n}));
+    whoGood = [right.n]; whoT = right;
+    q = '<div class="chain">' + C.slice(0, chainAt).map((c, i) => '<div class="link' + (i < L.from ? ' old' : '') + '">' + esc(c.n) + '</div>').join('<div class="arrowdown">⬇</div>') +
+        '<div class="arrowdown">⬇</div><div class="link next">❓ ' + esc(right.ask || 'למי מסרו?') + '</div></div>';
+  } else {
+    let pool = P.filter(p => L.pool.includes(p.e) && (L.mode === 'cat' ? p.c : p.r) && !used.has(p.k));
+    if (!pool.length) { used.clear(); pool = P.filter(p => L.pool.includes(p.e) && (L.mode === 'cat' ? p.c : p.r)); }
+    whoT = pick(pool); used.add(whoT.k);
+    if (L.mode === 'cat'){
+      opts = L.cats.map(c => ({k: c[0], n: c[1]})); whoGood = whoT.c;
+      q = '<div class="whoq"><b>' + esc(L.q) + '</b><span class="whoname">' + esc(whoT.n) + '</span></div>';
+    } else {
+      const seen = new Set([whoT.n]);
+      const others = shuffle(P.filter(p => L.pool.includes(p.e))).filter(p => !seen.has(p.n) && seen.add(p.n)).slice(0, L.opts - 1);
+      opts = shuffle([whoT].concat(others)).map(p => ({k: p.k, n: p.n})); whoGood = [whoT.k];
+      q = '<div class="whoq"><b>' + esc(L.q || '🕵️ מי אני?') + '</b>' + esc(whoT.r) + '</div>';
+    }
+  }
+  $('whoUI').innerHTML = q + '<div class="whoopts">' + opts.map(o => '<button class="chip pop" data-k="' + esc(o.k) + '"><span>' + esc(o.n) + '</span></button>').join('') + '</div>';
+}
+$('whoUI').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c || c.disabled || $('after').innerHTML) return;
+  if (whoGood.includes(c.dataset.k)){
+    c.classList.add('rightpick');
+    let pts = whoWrong === 0 ? 100 : whoWrong === 1 ? 50 : 20;
+    if (whoWrong === 0) { streak++; if (streak > 1) pts += Math.min(50, (streak - 1) * 10); } else streak = 0;
+    lvScore += pts; setScore(pts); SND.good(streak);
+    $('msg').className = 'msg ok'; $('msg').textContent = pick(PRAISE) + who() + '! ' + pick(PRAISE_E); floatText('+' + pts);
+    if (streak >= 3) confetti(60);
+    $('streakP').hidden = streak < 2; $('streakP').textContent = '🔥 ' + streak + ' ברצף';
+    return finishWho();
+  }
+  c.classList.add('wrongpick'); c.disabled = true; whoWrong++; streak = 0; $('streakP').hidden = true; SND.bad();
+  if (whoWrong >= Math.min(2, $('whoUI').querySelectorAll('.chip').length - 1)){
+    $('whoUI').querySelectorAll('.chip').forEach(b => { if (whoGood.includes(b.dataset.k)) b.classList.add('rightpick'); });
+    $('msg').className = 'msg bad'; $('msg').textContent = 'התשובה הנכונה מסומנת בירוק – בפעם הבאה תדעו! 💪'; return finishWho();
+  }
+  $('msg').className = 'msg bad'; $('msg').textContent = 'לא זה – נסו שוב!';
+});
+function finishWho(){
+  const L = LEVELS[lv], p = whoT;
+  let h;
+  if (L.mode === 'chain'){
+    const ln = $('whoUI').querySelector('.link.next'); if (ln) { ln.classList.add('done'); ln.textContent = p.n; }
+    h = '<div class="reveal mishna"><b>📜 ' + esc(p.src) + '</b><p>' + esc(p.m) + '</p>' + (p.x ? '<div class="didyou"><b>הידעת?</b> ' + esc(p.x) + '</div>' : '') + '</div>';
+  } else {
+    h = '<div class="reveal"><b>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : esc(p.n)) + '</b>' + (p.y ? ' · 🗓️ ' + esc(p.y) : '') +
+      (L.mode === 'cat' && p.l ? '<small style="display:block;color:var(--muted)">' + esc(p.l) + '</small>' : '') +
+      (p.src ? '<small style="display:block;color:var(--muted)">📜 ' + esc(p.src) + '</small>' : '') + '</div>';
+  }
+  $('after').innerHTML = h + '<div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < RN() ? 'הלאה ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < RN()) nextRound(); else endLevel(); });
+  setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
+}
+function finishRound(right){
+  $('acts').hidden = true;
+  const ord = right.map(k => cur.find(p => p.k === k));
+  const fact = shuffle(ord.filter(p => p.f))[0];
+  let h = '<div class="reveal"><b>הסדר הנכון:</b><ol>' + ord.map(p => '<li>' + (p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : '<b>' + esc(p.n) + '</b>') +
+    ' ' + badge(p) + '<small>' + (p.l ? esc(p.l) + ' · ' : '') + '🗓️ ' + esc(p.y) + '</small></li>').join('') + '</ol>';
+  if (fact) h += '<div class="didyou"><b>הידעת? – ' + esc(fact.n) + ':</b> ' + esc(fact.f) + '</div>';
+  h += '</div><div class="actions" style="margin-top:14px"><button class="btn gold" id="nextB">' + (rnd + 1 < RN() ? 'לסיבוב הבא ⬅' : 'לסיום השלב 🏁') + '</button></div>';
+  $('after').innerHTML = h;
+  $('nextB').addEventListener('click', () => { rnd++; if (rnd < RN()) nextRound(); else endLevel(); });
+  setTimeout(() => $('nextB').scrollIntoView({behavior: 'smooth', block: 'center'}), 300);
+}
+function endLevel(){
+  $('prog').style.width = '100%';
+  const ratio = lvScore / Math.max(1, lvMax), s = ratio >= .85 ? 3 : ratio >= .55 ? 2 : 1;
+  if ((stars[lv] || 0) < s) { stars[lv] = s; store.set('stars', stars); }
+  const last = lv === LEVELS.length - 1, all = LEVELS.every((_, i) => stars[i]);
+  let h = '<div class="big">' + '⭐'.repeat(s) + '</div><h2>' + (last && all ? '🏆 אלוף הדורות' + who() + '!' : pick(PRAISE) + who() + '!') + '</h2>' +
+    '<p>' + (last && all ? 'עברת את כל השלבים – ' + CFG.span + '! ככה המסורת עוברת מדור לדור, ועכשיו גם אליך.' : pick(LEVEL_PRAISE)) + '</p>' +
+    '<p><b>בשלב הזה צברת ' + lvScore + ' נקודות</b> · סך הכול: ' + score + ' ⭐</p>' +
+    (s < 3 ? '<p style="color:#6b7280">רוצה 3 כוכבים? סדר נכון כבר בניסיון הראשון ובלי רמז.</p>' : '') +
+    '<div class="actions" style="margin-top:16px">' + (!last ? '<button class="btn gold" id="nextL">לשלב הבא ⬅</button>' : '') +
+    '<button class="btn light" id="againL">↺ לשחק שוב בשלב</button><button class="btn light" id="menuL">🏠 כל השלבים</button></div>';
+  $('endbox').innerHTML = h; show('sEnd');
+  if (last && all) { SND.grand(); confetti(260); setTimeout(() => confetti(200), 900); } else { SND.level(); confetti(160); }
+  if (!last) $('nextL').addEventListener('click', () => startLevel(lv + 1));
+  $('againL').addEventListener('click', () => startLevel(lv));
+  $('menuL').addEventListener('click', home);
+}
+function home(){ renderLevels(); show('sStart'); }
+$('homeB').addEventListener('click', home);
+$('muteB').textContent = muted ? '🔇' : '🔊';
+$('muteB').addEventListener('click', () => { muted = !muted; store.set('muted', muted); $('muteB').textContent = muted ? '🔇' : '🔊'; if (!muted) SND.tap(); });
+setScore(0); renderLevels();
+</script>
+</body></html>
