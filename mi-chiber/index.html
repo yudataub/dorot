@@ -441,9 +441,32 @@ function tone(freq,start,dur,type="sine",vol=.18){
   const t=AC.currentTime+start;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}
 }
-const sOk=()=>{tone(784,0,.18,"triangle");tone(1175,.09,.3,"triangle");};
-const sBad=()=>{tone(220,0,.25,"sawtooth",.08);tone(180,.12,.3,"sawtooth",.07);};
-const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,"triangle"));tone(1319,.55,.6,"triangle");};
+// כמו בחידוני ההלכה: כל תשובה נכונה ברצף מוסיפה תו ועולה בסולם; 10 ברצף – מנגינה חגיגית
+function seq(freqs,step){freqs.forEach((f,i)=>tone(f,i*step,step*.95,"sine",.25));}
+const SCALE=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568];
+function sOk(n){
+  if(n>=10&&n%10===0){seq([523,659,784,1047,1319,1047,1319,1568],.12);return;}
+  if(n<=1){seq([523,659,784],.13);return;}
+  const k=Math.min(n+1,9),base=Math.min(n-1,3);
+  seq(SCALE.slice(base,base+k),Math.max(.07,.14-n*.008));
+}
+const sBad=()=>seq([440,392],.15);   // צליל רך – טעות לא מענישה
+function song(notes){
+  if(muted)return; try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  let t=AC.currentTime+.05;
+  notes.forEach(n=>{n[0].forEach((f,j)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=j?"sine":"triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    const v=j?.09:.2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]*.98);o.start(t);o.stop(t+n[1]);});t+=n[1];});
+  }catch(e){}
+}
+function sGrand(){   // מנגינת הסיום של חידוני ההלכה
+  const E4=330,G4=392,C5=523,D5=587,E5=659,F5=698,G5=784,A5=880,B5=988,C6=1047;
+  song([[[G4],.16],[[C5,E4],.16],[[E5,G4],.16],[[G5,C5],.38],[[E5,C5],.16],[[G5,E5],.5],
+        [[A5,F5],.16],[[G5,E5],.16],[[F5,D5],.16],[[E5,C5],.16],[[D5,B5/2],.16],[[E5,C5],.38],
+        [[G4],.14],[[C5],.14],[[E5],.14],[[G5],.14],[[C6,E5],.14],[[E5],.14],[[G5],.14],[[C6,G5],.3],
+        [[B5,G5],.16],[[C6,E5,G5,C5],1.4]]);
+}
+const sWin=()=>seq([523,659,784,1047,784,659],.14);
 
 // ---------- קונפטי ----------
 const cv=$("fx"),cx=cv.getContext("2d");let parts=[];
@@ -510,7 +533,7 @@ function answer(btn,o){
   if(o.ok){
     S.streak++;S.right++;const pts=10+Math.min(S.streak-1,5)*2;S.score+=pts;
     $("praise").textContent=(S.streak>=3&&S.streak%3===0?pick(PRAISE_STREAK):pick(PRAISE_OK))+`  +${pts}`;
-    $("praise").className="praise g";sOk(); if(S.streak>=3&&S.streak%3===0)confetti(50);
+    $("praise").className="praise g";sOk(S.streak); if(S.streak>=3&&S.streak%3===0)confetti(50);
   }else{
     btn.classList.add("bad");S.streak=0;S.wrong.push(q.book);
     $("praise").textContent="לא נורא – עכשיו כבר תזכור!";$("praise").className="praise r";sBad();
@@ -533,7 +556,7 @@ function finish(){
   const k="mc_best_"+S.mode.key, best=+(store(k)||0);
   if(S.score>best){store(k,S.score); if(best)$("endmsg").textContent+=" 🏆 שיא חדש!";}
   $("review").innerHTML=S.wrong.length?"<b>כדאי לחזור על:</b><ul>"+S.wrong.map(b=>`<li><b>${b.title}</b> – ${A[b.aid].name}</li>`).join("")+"</ul>":"";
-  show("end"); if(stars>=2){sWin();confetti(140);}
+  show("end"); if(stars===3){sGrand();confetti(160);} else if(stars===2){sWin();confetti(110);} else sOk(Math.max(S.streak,3));
 }
 $("again").onclick=()=>start(S.mode);
 $("home").onclick=$("quit").onclick=()=>{renderMenu();show("menu");};
