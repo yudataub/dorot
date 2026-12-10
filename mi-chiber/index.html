@@ -66,6 +66,7 @@ h1{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:clamp(32px,7vw
 @media (max-width:420px){.cover,.cover img,.shaar{width:96px}.shaar{min-height:132px}.shaar b{font-size:16px}}
 .praise{text-align:center;font-weight:800;font-size:20px;min-height:30px;margin-top:10px}
 .praise.g{color:var(--green)} .praise.r{color:var(--red)}
+.praise .stage{display:block;font-size:13px;font-weight:600;color:var(--gold);margin-top:2px}
 .streak{display:inline-block;background:var(--gold);color:#fff;border-radius:20px;padding:2px 10px;font-size:14px;margin-right:6px}
 .end{text-align:center}
 .end .big{font-family:"Frank Ruhl Libre",serif;font-size:56px;font-weight:900;color:var(--wine);margin:6px 0}
@@ -643,6 +644,22 @@ const MODES = [
 const ROUND = 12;
 const PRAISE_OK = ["יפה מאוד!","כל הכבוד!","מצוין!","בדיוק!","אתה בקיא בספרים!","תלמיד חכם!","נכון!","ידעת!"];
 const PRAISE_STREAK = ["רצף מנצח! 🔥","אי אפשר לעצור אותך! 🔥","ספרייה מהלכת! 📚"];
+// מחמאות מדורגות בקול גבר (10.12.2026, נוסח המשתמש): כל תשובה נכונה – מי חיבר וגם מה הנושא – עולה שלב.
+// ההקלטות: ../audio/book-praise-NN.mp3 (catalog-kit/dorot_praise.py, BOOK_PRAISE). אחרי ה־20 – חוזרים על השלב האחרון.
+const BPRAISE = ["איזה יופי! הכרת אוצר של ספרי קודש!","תשובה מתוקה! ספרי התורה מאירים את לבך!","נפלא! ספר הקודש הזה כבר חבר שלך!","אשריך שגילית מתיקות בתורת חכמי ישראל!","איזה חן! ליבך שמח בספרי התורה הקדושים!",
+ "כמה יקר בעיניך ספרם של צדיקים!","זכית להכיר מאור תורתם של גדולי ישראל!","ליבך נקשר באהבה לחכמי התורה הקדושים!","התחברת עכשיו לנשמת הספר ולדברי מחברו!","שירת התורה של רבותינו מאירה עכשיו בך!",
+ "בתוך הספר הזה פגשת את קדושת התורה!","גילית את אור השם הגנוז בספר הקדוש!","קדושת התורה מתוקה ללבך מדבש ונופת צופים!","זכית לטעום מרצון השם שבתורתו הקדושה!","תורת אמת זו מחברת אותך אל הקדושה!",
+ "שימחת עכשיו מאוד את נותן התורה הקדושה!","חיברת את לבך ישירות לבורא עולם!","אשריך שדבקת בתורה ובנותן התורה באהבה!","כאן ממש מתגלה בך אהבת השם!","עלה והתעלה! הנך דבוק באורו של הבורא!"];
+const BSTAGES = ["חיבה ומתיקות בספרי הקודש","התקשרות למחברים ולגדולי ישראל","טעימת קדושת התורה","דבקות בנותן התורה ואהבת השם"];
+let praiseN=0, voice=null;
+function sayPraise(pts){
+  const T=BPRAISE, i=praiseN<T.length?praiseN:T.length-5+((praiseN-T.length)%5); praiseN++;
+  if(!muted)try{ if(voice)voice.pause(); voice=new Audio("../audio/book-praise-"+String(i+1).padStart(2,"0")+".mp3");
+    const v=voice; setTimeout(()=>{if(!muted&&v===voice)v.play().catch(()=>{});},650);}catch(e){}
+  const up=i%5===0&&i&&praiseN<=T.length;
+  $("praise").innerHTML=esc(T[i])+"  +"+pts+`<small class="stage">${up?"⬆️ שלב חדש: ":""}שלב ${Math.floor(i/5)+1} · ${BSTAGES[Math.floor(i/5)]}</small>`;
+  $("praise").className="praise g";
+}
 
 // ---------- עזרים ----------
 const $ = id=>document.getElementById(id);
@@ -756,8 +773,7 @@ function answer(btn,o){
   [...$("opts").children].forEach((b,k)=>{b.disabled=true;if(q.opts[k].ok)b.classList.add("ok");});
   if(o.ok){
     S.streak++;S.right++;const pts=10+Math.min(S.streak-1,5)*2;S.score+=pts;
-    $("praise").textContent=(S.streak>=3&&S.streak%3===0?pick(PRAISE_STREAK):pick(PRAISE_OK))+`  +${pts}`;
-    $("praise").className="praise g";sOk(S.streak); if(S.streak>=3&&S.streak%3===0)confetti(50);
+    sayPraise(pts);sOk(S.streak); if(S.streak>=3&&S.streak%3===0)confetti(50);
   }else{
     btn.classList.add("bad");S.streak=0;S.wrong.push(q.book);
     $("praise").textContent="לא נורא – עכשיו כבר תזכור!";$("praise").className="praise r";sBad();
@@ -783,7 +799,7 @@ function askCat(book){
 }
 function answerCat(btn,k,book){
   [...$("cats").children].forEach(b=>b.disabled=true);
-  if(k===book.cat){btn.classList.add("ok");S.score+=5;S.catRight++;$("praise").textContent=pick(["נכון! זה בדיוק הנושא 🎯","ידעת גם את זה! 🎯","בקיא בספרים! 🎯"])+"  +5";$("praise").className="praise g";seq([784,988,1175],.1);}
+  if(k===book.cat){btn.classList.add("ok");S.score+=5;S.catRight++;sayPraise(5);seq([784,988,1175],.1);}
   else{btn.classList.add("bad");[...$("cats").children].forEach(b=>{if(b.dataset.k===book.cat)b.classList.add("ok");});
     $("praise").textContent="כמעט! עכשיו תכירו את הספר מקרוב 👇";$("praise").className="praise r";sBad();}
   $("score").textContent=S.score+" נק׳";
