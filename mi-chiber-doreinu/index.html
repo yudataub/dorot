@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- kt-generated: catalog-kit/build_mi_chiber_doreinu.py | cbab476f37ceafac | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
+<!-- kt-generated: catalog-kit/build_mi_chiber_doreinu.py | f304c8591aa238fe | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
 <html lang="he" dir="rtl">
 <head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png">
 <meta charset="utf-8">
@@ -124,6 +124,9 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 /* מקום המדינה ועד היום (15.12.2026) */
 .bkcov{float:left;width:118px;max-height:150px;object-fit:contain;margin:2px 12px 8px 0;border-radius:6px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .bk-sec::after{content:"";display:block;clear:both}
+.qcov{display:block;margin:10px auto 0;max-width:180px;max-height:170px;object-fit:contain;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.2);background:#fff}
+.lcov{float:left;width:54px;height:62px;object-fit:contain;margin:0 8px 4px 0;border-radius:4px;background:#fff}
+#ltable td::after{content:"";display:block;clear:both}
 .q .book::before,.q .book::after{content:"📘"}
 .rav{display:flex;gap:12px;align-items:flex-start}
 .rav .ph{flex:0 0 auto;width:96px;height:120px;border-radius:12px;object-fit:cover;object-position:50% 20%;box-shadow:0 3px 10px #0003;background:#eee}
@@ -180,7 +183,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
   <div class="card">
     <div class="hud"><span id="qnum"></span><span id="streak"></span><span class="score" id="score">0</span></div>
     <div class="bar"><i id="prog"></i></div>
-    <div class="q"><small id="qlabel"></small><div class="book" id="qtext"></div></div>
+    <div class="q"><small id="qlabel"></small><div class="book" id="qtext"></div><div id="qcov"></div></div>
     <div class="opts" id="opts"></div>
     <div class="praise" id="praise"></div>
     <div class="fact" id="fact"></div>
@@ -478,6 +481,8 @@ function ask(){
   $("streak").innerHTML=S.streak>=2?`<span class="streak">🔥 ${S.streak} ברצף</span>`:"";
   $("qlabel").textContent=q.label+"…";
   $("qtext").textContent=q.text+"?";
+  // תמונת הספר כבר בשאלה (16.12) – לא במסלול ההפוך, ששם היא הייתה מגלה את התשובה
+  $("qcov").innerHTML=(!S.mode.rev&&q.book.cv)?`<img class="qcov" src="${cvSrc(q.book)}" alt="הספר ${esc(q.book.title)}">`:"";
   $("praise").textContent="";$("praise").className="praise";
   $("fact").className="fact";$("next").classList.add("hidden");
   $("stage2").classList.add("hidden");$("bcard").innerHTML="";
@@ -524,11 +529,12 @@ function answerCat(btn,k,book){
   $("next").classList.remove("hidden");
   setTimeout(()=>$("bcard").scrollIntoView({behavior:"smooth",block:"start"}),200);
 }
+function cvSrc(b){return "img/b/"+String(b.i).padStart(3,"0")+".webp";}
 function bookCard(book){
   const c=CATS[book.cat],au=A[book.aid];
   const books=B.filter(b=>b.aid===au.id&&b!==book).map(b=>"„"+b.title+"”");
   let h=`<div class="bk" style="--cc:${c.c}"><div class="bk-top"><span class="chip">${c.ic} ${c.n}</span><h3>${esc(book.title)}</h3><div class="by">✍️ ${esc(au.name)}</div></div>`;
-  const cov=book.cv?`<img class="bkcov" src="img/b/${String(book.i).padStart(3,"0")}.webp" alt="הספר ${esc(book.title)}" loading="lazy">`:"";
+  const cov=book.cv?`<img class="bkcov" src="${cvSrc(book)}" alt="הספר ${esc(book.title)}" loading="lazy">`:"";
   h+=`<div class="bk-sec"><h4>📖 מה יש בספר?</h4>${cov}<p>${esc(book.about)}.${books.length?" הרב כתב גם את "+esc(books.join(" ואת "))+".":""}</p></div>`;
   h+=`<div class="bk-sec"><h4>👤 מי היה ${esc(au.name.split(" – ")[0])}?</h4><div class="rav">${ravPic(au)}<p><span class="yrs">${esc(au.place)} · ${esc(au.yrs)}</span>${esc(au.bio)}</p></div>`+
      (au.ph&&au.cr?`<div class="pcredit">התמונה: ${esc(au.cr)} · <a href="${esc(au.src)}" target="_blank" rel="noopener">ויקישיתוף</a></div>`:"")+`</div>`;
@@ -564,7 +570,7 @@ function renderLearn(){
   const q=strip($("search").value);
   const rows=B.filter(b=>ltab==="all"||(ltab==="famous"?b.famous:GRP[b.cat]===ltab))
     .filter(b=>!q||strip(b.title+A[b.aid].name).includes(q));
-  $("ltable").innerHTML=rows.map(b=>`<tr><td><b>${esc(b.title)}</b><span class="lchip" style="background:${CATS[b.cat].c}">${CATS[b.cat].ic} ${CATS[b.cat].n}</span><br><span class="i">${esc(b.about)}</span></td><td>${esc(A[b.aid].name)}<br><span class="i">${esc(A[b.aid].place)} · ${esc(A[b.aid].yrs)}</span></td></tr>`).join("");
+  $("ltable").innerHTML=rows.map(b=>`<tr><td>${b.cv?`<img class="lcov" src="${cvSrc(b)}" alt="" loading="lazy">`:""}<b>${esc(b.title)}</b><span class="lchip" style="background:${CATS[b.cat].c}">${CATS[b.cat].ic} ${CATS[b.cat].n}</span><br><span class="i">${esc(b.about)}</span></td><td>${esc(A[b.aid].name)}<br><span class="i">${esc(A[b.aid].place)} · ${esc(A[b.aid].yrs)}</span></td></tr>`).join("");
 }
 $("search").oninput=renderLearn;
 $("toLearn").onclick=()=>{renderLearn();show("learn");};
