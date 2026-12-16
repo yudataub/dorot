@@ -1,0 +1,382 @@
+<!doctype html>
+<!-- kt-generated: catalog-kit/build_eifo_lamad.py | 7af1a82df2cd7231 | הדף נבנה מסקריפט. לא עורכים כאן: עורכים במחולל ומריצים אותו -->
+<html lang="he" dir="rtl">
+<head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>איפה למד הרב? – משחק הישיבות</title>
+<meta name="description" content="משחק לילדים: באיזו ישיבה למד הרב כשהיה בחור? וולוז'ין, סלבודקה, קלם, פורת יוסף, חברון ועוד – 46 גדולי ישראל ו-20 ישיבות, עם תמונות.">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6efe1; --paper:#fffaf0; --ink:#2b2118; --muted:#7a6a55; --gold:#b8862b; --gold2:#e2b75a;
+  --wine:#7b2d26; --green:#2e7d4f; --red:#b3362c; --line:#e4d6bb; --shadow:0 6px 22px rgba(80,50,10,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,Arial,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 20% 0%,#fff6dc 0,transparent 45%),radial-gradient(circle at 100% 100%,#ecdcbc 0,transparent 50%)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 30px}
+header{text-align:center;padding:10px 0 6px}
+.heroimg{width:100%;max-height:220px;object-fit:cover;border-radius:18px;box-shadow:var(--shadow);display:block}
+body.playing .heroimg{display:none}
+h1{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:clamp(32px,7vw,50px);margin:6px 0 2px;color:var(--wine)}
+.sub{color:var(--muted);font-size:17px;margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px 12px;cursor:pointer;text-align:center;font:inherit;color:inherit;transition:.15s}
+.mode:hover{border-color:var(--gold);transform:translateY(-2px)}
+.mode b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:21px;color:var(--wine)}
+.mode span{font-size:14px;color:var(--muted)}
+.mode .ic{font-size:30px;display:block;margin-bottom:4px}
+.best{font-size:13px;color:var(--gold);font-weight:600;margin-top:4px;display:block}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{background:var(--wine);color:#fff;border:0;border-radius:12px;padding:11px 22px;font:600 17px Heebo,sans-serif;cursor:pointer}
+.btn.light{background:#fff;color:var(--wine);border:2px solid var(--wine)}
+.btn:hover{filter:brightness(1.1)}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--muted);font-size:15px}
+.hud .score{color:var(--wine);font-size:20px}
+.bar{height:8px;background:#eadfc8;border-radius:9px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .4s}
+.q{text-align:center;padding:14px 0 6px}
+.q small{color:var(--muted);font-size:16px}
+.q .book{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:clamp(28px,6.5vw,42px);color:var(--ink);margin:6px 0;line-height:1.25}
+.q .book::before,.q .book::after{content:"📜";font-size:.6em;margin:0 10px;vertical-align:middle}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 16px;font:600 19px Heebo,sans-serif;color:var(--ink);cursor:pointer;text-align:right;transition:.12s}
+.opt:hover:not([disabled]){border-color:var(--gold);background:#fffdf6}
+.opt.ok{background:#e3f4e8;border-color:var(--green);color:#1d5535}
+.opt.bad{background:#fbe4e1;border-color:var(--red);color:#7d211a}
+.opt[disabled]{cursor:default}
+.fact{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fbf3df;border-right:5px solid var(--gold);font-size:16px;display:none;line-height:1.6}
+.fact.show{display:block}
+#qcover{margin:4px auto 2px;width:max-content}
+#qcover img{display:block;width:104px;height:auto;border-radius:6px;box-shadow:0 3px 10px #0003;background:#fff}
+#qcover a{display:block}
+#qcover small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+#qcover .shaar{float:none;width:104px;min-height:140px;margin:0}
+.fact::after{content:"";display:block;clear:both}
+.cover{float:left;margin:0 12px 6px 0;width:118px;text-align:center;text-decoration:none;color:var(--muted)}
+.cover img{display:block;width:118px;height:auto;border-radius:6px;box-shadow:0 3px 10px #0003;background:#fff}
+.cover small{display:block;font-size:11px;line-height:1.3;margin-top:4px}
+.shaar{float:left;margin:0 12px 6px 0;width:118px;min-height:160px;box-sizing:border-box;padding:12px 8px;text-align:center;
+  background:radial-gradient(circle at 50% 35%,#fffaf0,#efdcb3);border:2px solid #8a6a32;outline:3px double #b8862b;outline-offset:-8px;
+  border-radius:4px;box-shadow:0 3px 10px #0003;font-family:"Frank Ruhl Libre",serif;color:#3b2a14;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.shaar small{font-size:13px;letter-spacing:2px}
+.shaar b{font-size:19px;line-height:1.15;font-weight:900}
+.shaar span{font-size:11px;line-height:1.3;color:#6b5330}
+@media (max-width:420px){.cover,.cover img,.shaar{width:96px}.shaar{min-height:132px}.shaar b{font-size:16px}}
+.praise{text-align:center;font-weight:800;font-size:20px;min-height:30px;margin-top:10px}
+.praise.g{color:var(--green)} .praise.r{color:var(--red)}
+.praise .stage{display:block;font-size:13px;font-weight:600;color:var(--gold);margin-top:2px}
+.streak{display:inline-block;background:var(--gold);color:#fff;border-radius:20px;padding:2px 10px;font-size:14px;margin-right:6px}
+.end{text-align:center}
+.end .big{font-family:"Frank Ruhl Libre",serif;font-size:56px;font-weight:900;color:var(--wine);margin:6px 0}
+.stars{font-size:38px;letter-spacing:6px}
+.review{text-align:right;margin-top:14px;font-size:15px}
+.review li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:#f3e6c8;position:sticky;top:0}
+td.i{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font:600 14px Heebo,sans-serif}
+.tab.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+#search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:16px Heebo,sans-serif;margin-bottom:10px}
+.hidden{display:none!important}
+.sig{margin-top:26px;background:linear-gradient(135deg,#7b2d26,#a2492f);color:#fff;border-radius:16px;padding:16px 18px;text-align:center;line-height:1.8;font-size:16px}
+.sig a{color:#ffe7a8;font-weight:700}
+.mute{position:fixed;top:10px;left:10px;background:#fff;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;font-size:19px;cursor:pointer;box-shadow:var(--shadow)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:520px){.modes{grid-template-columns:1fr}.opt{font-size:17px}}
+/* שלב ב: מה נושא הספר */
+#stage2{margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#fff4d6,#fde7f0 55%,#e5f0ff);border:2px dashed var(--gold2);animation:pop .35s}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.s2h{text-align:center;font-size:18px;margin-bottom:10px}
+.s2h b{font-family:"Frank Ruhl Libre",serif;font-size:24px;color:var(--wine)}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{--cc:#888;border:3px solid var(--cc);background:#fff;border-radius:16px;padding:12px 8px;cursor:pointer;font:700 17px Heebo,sans-serif;color:var(--cc);text-align:center;transition:.15s;line-height:1.3}
+.cat i{display:block;font-style:normal;font-size:32px;margin-bottom:3px}
+.cat:hover:not([disabled]){background:var(--cc);color:#fff;transform:translateY(-2px)}
+.cat.ok{background:var(--cc);color:#fff;box-shadow:0 0 0 4px #2e7d4f55}
+.cat.bad{opacity:.45;text-decoration:line-through}
+.cat[disabled]{cursor:default}
+/* כרטיס הספר */
+.bk{--cc:#7b2d26;margin-top:16px;border-radius:18px;overflow:hidden;border:2px solid var(--cc);background:#fff;animation:pop .4s;box-shadow:var(--shadow)}
+.bk-top{background:linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 65%,#000));color:#fff;padding:14px 16px}
+.bk-top::after{content:"";display:block;clear:both}
+.bk-top .chip{display:inline-block;background:#fff;color:var(--cc);border-radius:20px;padding:3px 12px;font-weight:800;font-size:14px}
+.bk-top h3{font-family:"Frank Ruhl Libre",serif;font-size:28px;font-weight:900;margin:6px 0 2px}
+.bk-top .by{font-size:15px;opacity:.95}
+.bk-top .cover,.bk-top .shaar{margin:0 10px 0 0}
+.bk-top .cover small{color:#fff}
+.bk-sec{padding:12px 16px 4px}
+.bk h4{margin:0 0 6px;font-size:17px;color:var(--cc)}
+.bk-sec p{margin:0;font-size:17px;line-height:1.7}
+.bk-read{margin:10px 12px 14px;padding:14px;border-radius:14px;background:radial-gradient(circle at 50% 30%,#fffaf0,#f6e8c8);border:1px solid #e2cf9f;position:relative}
+.bk-read blockquote{margin:0;font-family:"Frank Ruhl Libre",serif;font-size:clamp(21px,4.6vw,26px);line-height:1.75;font-weight:700;color:#2b1d0e}
+.bk-read blockquote::before{content:"„";color:var(--cc);font-size:1.4em;margin-left:4px}
+.bk-read cite{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:6px}
+.bk-p{margin-top:10px;padding:9px 12px;background:#fff;border-radius:10px;border-right:4px solid var(--cc);font-size:16px;line-height:1.6}
+.readbtn{margin-top:10px;background:var(--cc);color:#fff;border:0;border-radius:24px;padding:10px 20px;font:800 17px Heebo,sans-serif;cursor:pointer;display:block;margin-inline:auto}
+.readbtn[disabled]{background:#2e7d4f;cursor:default}
+.lchip{display:inline-block;font-size:12px;border-radius:12px;padding:1px 8px;color:#fff;margin-right:6px;vertical-align:middle}
+
+/* איפה למד הרב (16.12.2026) */
+.hidden{display:none!important}
+.modes{display:grid;gap:12px;margin:16px 0}
+.mode{display:flex;gap:12px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;
+  cursor:pointer;text-align:right;font:inherit;color:inherit;box-shadow:var(--shadow)}
+.mode:hover{border-color:var(--gold)}
+.mode .ic{font-size:34px}.mode b{display:block;font-size:20px;color:var(--wine)}.mode small{color:var(--muted)}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.btn{background:var(--wine);color:#fff;border:0;border-radius:24px;padding:11px 24px;font:700 17px Heebo,Arial;cursor:pointer}
+.btn.alt{background:#fff;color:var(--wine);border:2px solid var(--wine)}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--muted);margin:6px 0}
+.hud .score{color:var(--wine);font-size:22px}
+.streak{background:#fff1d6;color:#b05a00;border-radius:12px;padding:2px 10px}
+.progress{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.progress div{height:100%;background:var(--gold);width:0;transition:width .3s}
+.q{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin:12px 0;text-align:center}
+.q .qimg{width:130px;height:160px;object-fit:cover;border-radius:12px;box-shadow:var(--shadow)}
+.q .qimg.y{width:100%;max-width:340px;height:190px}
+.q h2{font-family:"Frank Ruhl Libre",serif;font-size:clamp(22px,5vw,30px);margin:10px 0 4px;color:var(--ink)}
+.q .hint{color:var(--muted);font-size:15px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:#fff;border:3px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px}
+.opt img{width:100%;height:110px;object-fit:cover;border-radius:9px}
+.opt.r img{height:130px;object-position:top}
+.opt .nm{font-weight:800;font-size:16px;line-height:1.25}.opt .pl{font-size:13px;color:var(--muted)}
+.opt .box{width:100%;height:110px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:900 22px "Frank Ruhl Libre",serif;color:#fff;background:linear-gradient(135deg,#7b2d26,#b8862b)}
+.opt.ok{border-color:var(--green);background:#eaf7ee}.opt.bad{border-color:var(--red);background:#fdeceb;opacity:.85}
+.opt:disabled{cursor:default}
+.praise{min-height:28px;text-align:center;font-weight:800;font-size:19px;margin:8px 0}.praise.g{color:var(--green)}.praise.r{color:var(--red)}
+.card{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin:10px 0}
+.card .row{display:flex;gap:12px;align-items:flex-start}
+.card .rp{width:92px;height:115px;object-fit:cover;border-radius:10px;flex:none}
+.card .yp{width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin:10px 0 6px}
+.card h3{margin:0 0 4px;color:var(--wine);font-family:"Frank Ruhl Libre",serif}
+.card p{margin:4px 0;line-height:1.6}
+.card .more{display:inline-block;margin-top:8px;color:var(--wine);font-weight:700}
+.end{text-align:center}.end .stars{font-size:48px;color:var(--gold)}
+table.lt{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden}
+.lt td,.lt th{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.lt img{width:44px;height:54px;object-fit:cover;border-radius:6px}
+.sig{background:#efe7f7;color:#2b2118;border-radius:14px;padding:14px;text-align:center;margin:26px 0 8px;line-height:1.7}
+.sig a{color:#5b2a86;font-weight:700}
+#mute{position:fixed;top:10px;left:10px;z-index:5;background:#fff;border:2px solid var(--line);border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<meta property="og:title" content="איפה למד הרב? – משחק הישיבות">
+<meta property="og:description" content="משחק לילדים: באיזו ישיבה למד הרב כשהיה בחור? וולוז&#x27;ין, סלבודקה, קלם, פורת יוסף, חברון ועוד – 46 גדולי ישראל ו-20 ישיבות, עם תמונות.">
+<meta property="og:image" content="https://www.kol-toda.co.il/dorot/og/sr-dorot-eifo-lamad-index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.kol-toda.co.il/dorot/eifo-lamad/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="הקול החמישי – יהודה טאוב">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.kol-toda.co.il/dorot/eifo-lamad/">
+<script async src="https://www.kol-toda.co.il/a.js"></script>
+</head>
+<body>
+<button id="mute" title="צלילים">🔊</button><canvas id="fx"></canvas>
+<div class="wrap">
+<header>
+  <img class="heroimg" src="img/hero.webp" alt="ישיבות של פעם ושל היום">
+  <h1>איפה למד הרב?</h1>
+  <div class="sub">כל גדול בתורה היה פעם בחור בישיבה. נגלה איפה!</div>
+</header>
+
+<section id="menu">
+  <div class="modes" id="modes"></div>
+  <div class="btnrow"><button class="btn alt" id="toLearn">📖 לפני המשחק – לומדים את הרשימה</button></div>
+  <div class="btnrow"><a class="btn alt" href="../mi-chiber-doreinu/">📘 עוד משחק: מי חיבר את הספר?</a> <a class="btn alt" href="../mischakim/">🗺️ כל משחקי הדורות</a></div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="hud"><span id="qnum"></span><span id="streak"></span><span class="score" id="score">0</span></div>
+  <div class="progress"><div id="prog"></div></div>
+  <div class="q" id="q"></div>
+  <div class="ans" id="opts"></div>
+  <div class="praise" id="praise"></div>
+  <div id="fact"></div>
+  <div class="btnrow"><button class="btn hidden" id="next">הבא ◀</button><button class="btn alt" id="quit">לתפריט</button></div>
+</section>
+
+<section id="end" class="hidden end">
+  <div class="stars" id="stars"></div>
+  <h2 id="final"></h2>
+  <p id="endmsg"></p>
+  <div class="btnrow"><button class="btn" id="again">עוד סיבוב</button><button class="btn alt" id="home">לתפריט</button></div>
+</section>
+
+<section id="learn" class="hidden">
+  <h2>הרבנים והישיבות שלהם</h2>
+  <table class="lt" id="ltable"></table>
+  <div class="btnrow"><button class="btn" id="learnBack">חזרה</button></div>
+</section>
+
+<div class="sig">📚 עוד חומרי לימוד על גדולי ישראל – חינם, במאגר הקול החמישי:<br>
+<a href="https://www.kol-toda.co.il/gedolim/">גדולי ישראל לדורותיהם</a><br>
+המאגר המלא: <a href="https://www.kol-toda.co.il/">https://www.kol-toda.co.il/</a></div>
+</div>
+
+<script>
+// הנתונים נבנים ב-catalog-kit/build_eifo_lamad.py מתוך eifo_lamad_data.py
+const Y = {"volozhin":{"n":"ישיבת וולוז'ין","pl":"וולוז'ין, ליטא","f":"\"אם הישיבות\" – הישיבה הליטאית הראשונה, שייסד רבי חיים מוולוז'ין תלמיד הגר\"א","ph":1},"mir":{"n":"ישיבת מיר","pl":"מיר, פולין","f":"ישיבה גדולה ומפורסמת; בשואה גלתה כולה לשנחאי וניצלה","ph":1},"slabodka":{"n":"ישיבת סלבודקה","pl":"סלבודקה, ליד קובנה, ליטא","f":"ישיבת \"כנסת ישראל\" של \"הסבא מסלבודקה\", שלימד את גדלות האדם","ph":1},"kelm":{"n":"בית התלמוד בקלם","pl":"קלם, ליטא","f":"בית המוסר של \"הסבא מקלם\" – לומדים בו סדר, דיוק ועבודת המידות","ph":1},"telz":{"n":"ישיבת טלז","pl":"טלז, ליטא","f":"ישיבה ליטאית גדולה, שבה נוסדו השיעורים לפי רמות","ph":1},"slutsk":{"n":"ישיבת סלוצק","pl":"סלוצק, רוסיה הלבנה","f":"ישיבת \"עץ חיים\" שבראשה עמד רבי איסר זלמן מלצר","ph":1},"novardok":{"n":"ישיבת נובהרדוק","pl":"נובהרדוק ובתי \"בית יוסף\"","f":"ישיבות המוסר של \"הסבא מנובהרדוק\", שלימדו ביטחון גמור בה'","ph":1},"radin":{"n":"ישיבת ראדין","pl":"ראדין, פולין","f":"הישיבה של החפץ חיים בעיירה הקטנה ראדין","ph":1},"grodno":{"n":"ישיבת שער התורה בגרודנה","pl":"גרודנה, ליטא","f":"הישיבה של רבי שמעון שקופ, בעל \"שערי יושר\"","ph":1},"lublin":{"n":"ישיבת חכמי לובלין","pl":"לובלין, פולין","f":"הישיבה הגדולה של רבי מאיר שפירא, מייסד הדף היומי","ph":1},"montreux":{"n":"ישיבת עץ חיים במונטרה","pl":"מונטרה, שווייץ","f":"ישיבה קטנה בשווייץ, שבזכותה ניצלו בחורים מהשואה","ph":1},"lomza":{"n":"ישיבת לומז'ה","pl":"פתח תקווה","f":"ישיבה ליטאית ותיקה בארץ ישראל, שנוסדה כסניף של ישיבת לומז'ה בפולין","ph":1},"ponevezh":{"n":"ישיבת פוניבז'","pl":"בני ברק","f":"הישיבה שבנה הרב כהנמן על הגבעה בבני ברק אחרי השואה","ph":1},"hebron":{"n":"ישיבת חברון","pl":"חברון ואחר כך ירושלים","f":"ישיבת \"כנסת ישראל\" שעלתה מסלבודקה לחברון, ואחרי הפרעות עברה לירושלים","ph":1},"poratyosef":{"n":"ישיבת פורת יוסף","pl":"ירושלים","f":"הישיבה הספרדית הגדולה בירושלים, שגידלה את חכמי הספרדים בדורנו","ph":1},"mercaz":{"n":"ישיבת מרכז הרב","pl":"ירושלים","f":"הישיבה שייסד הרב אברהם יצחק הכהן קוק","ph":1},"etzchaim":{"n":"ישיבת עץ חיים","pl":"ירושלים","f":"תלמוד תורה וישיבה ותיקים בירושלים, ברחוב יפו","ph":1},"toratchaim":{"n":"ישיבת תורת חיים","pl":"העיר העתיקה בירושלים","f":"ישיבה ותיקה בעיר העתיקה, ליד הכותל","ph":1},"tomchei":{"n":"ישיבת תומכי תמימים","pl":"ליובאוויטש ואחר כך בארץ","f":"ישיבת חב\"ד שייסד הרבי הרש\"ב","ph":1},"riets":{"n":"ישיבת רבנו יצחק אלחנן","pl":"ניו יורק","f":"הישיבה הגדולה של ניו יורק, ליד ישיבה יוניברסיטי","ph":1}};
+const R = [{"id":"isser-zalman","n":"רבי איסר זלמן מלצר","y":"volozhin","s":"למד בוולוז'ין אצל הנצי\"ב ורבי חיים מבריסק, ואחר כך עמד בראש ישיבת סלוצק.","ex":[],"ph":1},{"id":"bengis","n":"הרב זליג ראובן בנגיס","y":"volozhin","s":"למד בבחרותו בישיבת וולוז'ין, ושם קנה את דרך הלימוד העמוקה שלו.","ex":[],"ph":1},{"id":"reb-chaim-brisk","n":"רבי חיים מבריסק – רבי חיים הלוי סולובייצ׳יק","y":"volozhin","s":"למד בוולוז'ין ונעשה בה ר\"מ – שם פיתח את \"דרך בריסק\" בלימוד.","ex":[],"ph":1},{"id":"rav-kook","n":"הראי״ה קוק","y":"volozhin","s":"הגיע לוולוז'ין כבחור צעיר ולמד אצל הנצי\"ב, שאהב אותו מאוד.","ex":[],"ph":1},{"id":"shkop","n":"רבי שמעון שקופ – בעל שערי יושר","y":"volozhin","s":"נכנס לוולוז'ין בצעירותו ולמד שם אצל רבי חיים מבריסק.","ex":["telz","grodno"],"ph":1},{"id":"kahaneman","n":"הרב יוסף שלמה כהנמן","y":"telz","s":"למד בטלז אצל רבי אליעזר גורדון, ואחר כך גם אצל החפץ חיים בראדין.","ex":["novardok"],"ph":1},{"id":"elchanan","n":"רבי אלחנן וסרמן","y":"telz","s":"למד בטלז, ואחר כך היה תלמידו הקרוב של החפץ חיים.","ex":[],"ph":1},{"id":"dessler","n":"הרב אליהו דסלר","y":"kelm","s":"גדל ולמד בבית התלמוד בקלם, ושם ספג את דרך המוסר של \"הסבא מקלם\".","ex":[],"ph":1},{"id":"lopian","n":"רבי אליהו לופיאן","y":"kelm","s":"למד בקלם, ושם קנה את עבודת המידות שליוותה אותו כל חייו.","ex":["lomza"],"ph":0},{"id":"levenstein","n":"המשגיח רבי יחזקאל לוינשטיין","y":"kelm","s":"למד בקלם ובראדין, ואחר כך היה המשגיח של ישיבת מיר ושל פוניבז'.","ex":["radin","mir","ponevezh"],"ph":1},{"id":"kotler","n":"רבי אהרן קוטלר","y":"slabodka","s":"למד בסלבודקה אצל \"הסבא\", ואחר כך עמד בראש ישיבת קלצק ובראש ישיבת לייקווד.","ex":["slutsk"],"ph":1},{"id":"hutner","n":"הרב יצחק הוטנר – בעל פחד יצחק","y":"slabodka","s":"למד בסלבודקה, ועלה עם הישיבה לחברון.","ex":["hebron","lomza"],"ph":0},{"id":"kamenetsky","n":"רבי יעקב קמנצקי","y":"slabodka","s":"למד בסלבודקה אצל \"הסבא מסלבודקה\".","ex":[],"ph":0},{"id":"weinberg","n":"הרב יחיאל יעקב וינברג – בעל שרידי אש","y":"slabodka","s":"למד בסלבודקה, והיה מתלמידי \"הסבא מסלבודקה\".","ex":["mir"],"ph":0},{"id":"oshry","n":"הרב אפרים אשרי","y":"slabodka","s":"למד בסלבודקה, ובשואה ענה תשובות הלכה לאחיו בגטו קובנה.","ex":["ponevezh","kelm"],"ph":0},{"id":"meir-chadash","n":"רבי מאיר חדש","y":"slabodka","s":"למד בסלבודקה, ואחר כך היה המשגיח של ישיבת חברון בירושלים.","ex":["hebron"],"ph":1},{"id":"frank","n":"הרב צבי פסח פרנק","y":"slabodka","s":"למד בסלבודקה ובטלז, ואחר כך היה רבה של ירושלים.","ex":["telz"],"ph":1},{"id":"shach","n":"הרב אלעזר מנחם שך","y":"slutsk","s":"למד בסלוצק אצל רבי איסר זלמן מלצר, ואחר כך היה ראש ישיבת פוניבז'.","ex":["slabodka","ponevezh"],"ph":1},{"id":"feinstein","n":"רבי משה פיינשטיין","y":"slutsk","s":"למד בצעירותו אצל אביו ובישיבת סלוצק של רבי איסר זלמן מלצר.","ex":[],"ph":1},{"id":"shmuelevitz","n":"רבי חיים שמואלביץ","y":"grodno","s":"למד בגרודנה אצל רבי שמעון שקופ, ואחר כך היה ראש ישיבת מיר.","ex":["mir"],"ph":1},{"id":"wolbe","n":"הרב שלמה וולבה","y":"mir","s":"הגיע מגרמניה לישיבת מיר, ושם היה תלמידו של המשגיח רבי ירוחם.","ex":["montreux"],"ph":0},{"id":"steipler","n":"הסטייפלר","y":"novardok","s":"למד בישיבות נובהרדוק, והתפרסם כמתמיד גדול.","ex":[],"ph":1},{"id":"galinsky","n":"המגיד רבי יעקב גלינסקי","y":"novardok","s":"למד בישיבת נובהרדוק, ושם למד את הביטחון בה' שליווה אותו בגלות בסיביר.","ex":[],"ph":1},{"id":"wosner","n":"הרב שמואל הלוי ואזנר – בעל שבט הלוי","y":"lublin","s":"למד בישיבת חכמי לובלין אצל רבי מאיר שפירא, מייסד הדף היומי.","ex":[],"ph":1},{"id":"steinman","n":"הרב אהרן יהודה לייב שטינמן","y":"montreux","s":"ברח מפולין ללמוד בישיבה במונטרה שבשווייץ – וכך ניצל מהשואה.","ex":[],"ph":1},{"id":"friedlander","n":"הרב חיים פרידלנדר","y":"ponevezh","s":"למד בישיבת פוניבז', ואחר כך היה המשגיח של ישיבת פוניבז' ושל ישיבת הנגב.","ex":[],"ph":0},{"id":"shlomo-zalman","n":"הרב שלמה זלמן אויערבך","y":"etzchaim","s":"למד בישיבת עץ חיים בירושלים, ואחר כך עמד בראש ישיבת קול תורה.","ex":[],"ph":1},{"id":"tukachinsky","n":"הרב יחיאל מיכל טוקצינסקי","y":"etzchaim","s":"למד בישיבת עץ חיים, ואחר כך עמד בראשה עשרות שנים.","ex":[],"ph":0},{"id":"charlap","n":"הרב יעקב משה חרל״פ","y":"etzchaim","s":"למד בישיבת עץ חיים בירושלים, ואחר כך היה ראש ישיבת מרכז הרב.","ex":["mercaz"],"ph":1},{"id":"tzvi-yehuda","n":"הרצי״ה קוק","y":"toratchaim","s":"למד בבחרותו בישיבת תורת חיים בעיר העתיקה בירושלים.","ex":["mercaz"],"ph":1},{"id":"ovadia","n":"הרב עובדיה יוסף","y":"poratyosef","s":"למד בפורת יוסף אצל הרב עזרא עטייה, שאהב אותו כבן.","ex":[],"ph":1},{"id":"mordechai-eliyahu","n":"הרב מרדכי אליהו","y":"poratyosef","s":"למד בישיבת פורת יוסף, ונעשה לאחד מגדולי הפוסקים הספרדים.","ex":[],"ph":1},{"id":"ben-zion-abba-shaul","n":"חכם בן ציון אבא שאול","y":"poratyosef","s":"למד בפורת יוסף, ואחר כך היה ראש הישיבה.","ex":[],"ph":1},{"id":"haim-halevi","n":"הרב חיים דוד הלוי","y":"poratyosef","s":"למד בישיבת פורת יוסף בירושלים, ואחר כך היה רבה של תל אביב.","ex":[],"ph":1},{"id":"chacham-shalom","n":"חכם שלום כהן","y":"poratyosef","s":"למד בפורת יוסף, ואחר כך עמד בראשה.","ex":[],"ph":1},{"id":"kaduri","n":"הרב יצחק כדורי","y":"poratyosef","s":"למד בפורת יוסף, ואחר כך נודע כמקובל גדול.","ex":[],"ph":1},{"id":"goren","n":"הרב שלמה גורן","y":"hebron","s":"למד בישיבת חברון בירושלים כבר כנער צעיר, והיה ידוע כעילוי.","ex":["etzchaim"],"ph":1},{"id":"avraham-shapira","n":"הרב אברהם שפירא","y":"hebron","s":"למד בישיבת חברון, ואחר כך היה ראש ישיבת מרכז הרב והרב הראשי.","ex":["mercaz","etzchaim"],"ph":1},{"id":"bakshi-doron","n":"הרב אליהו בקשי-דורון","y":"hebron","s":"למד בישיבת חברון, ונחשב שם לעילוי.","ex":["poratyosef"],"ph":1},{"id":"shvadron","n":"הרב שלום שבדרון","y":"hebron","s":"למד בישיבת חברון, ואחר כך נודע כמגיד הגדול של ירושלים.","ex":[],"ph":1},{"id":"neria","n":"הרב משה צבי נריה","y":"mercaz","s":"למד בישיבת מרכז הרב אצל הרב קוק, ואחר כך ייסד את ישיבות בני עקיבא.","ex":[],"ph":1},{"id":"druckman","n":"הרב חיים דרוקמן","y":"mercaz","s":"אחרי שניצל מהשואה ועלה לארץ, למד בישיבת מרכז הרב.","ex":[],"ph":1},{"id":"hanan-porat","n":"הרב חנן פורת","y":"mercaz","s":"למד בישיבת מרכז הרב אצל הרב צבי יהודה קוק.","ex":[],"ph":1},{"id":"rayatz","n":"הרבי הריי״צ","y":"tomchei","s":"גדל בישיבת תומכי תמימים שייסד אביו, הרבי הרש\"ב, וכבר כבחור עזר לו להנהיג אותה.","ex":[],"ph":1},{"id":"steinsaltz","n":"הרב עדין אבן־ישראל (שטיינזלץ)","y":"tomchei","s":"למד בישיבת תומכי תמימים של חב\"ד.","ex":[],"ph":0},{"id":"lichtenstein","n":"הרב אהרן ליכטנשטיין","y":"riets","s":"למד בישיבת רבנו יצחק אלחנן בניו יורק, אצל הרב סולובייצ'יק.","ex":[],"ph":1}];
+// ---------- עזרים ----------
+const $ = id=>document.getElementById(id);
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const strip = s=>s.replace(/[^א-ת]/g,"");
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function show(id){["menu","game","end","learn"].forEach(s=>$(s).classList.toggle("hidden",s!==id));document.body.classList.toggle("playing",id==="game");window.scrollTo(0,0);}
+
+// ---------- צלילים ----------
+let AC=null, muted = store("mc_mute")==="1";
+$("mute").textContent = muted?"🔇":"🔊";
+$("mute").onclick=()=>{muted=!muted;store("mc_mute",muted?"1":"0");$("mute").textContent=muted?"🔇":"🔊";};
+function tone(freq,start,dur,type="sine",vol=.18){
+  if(muted)return; try{
+  AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;
+  const t=AC.currentTime+start;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}
+}
+// כמו בחידוני ההלכה: כל תשובה נכונה ברצף מוסיפה תו ועולה בסולם; 10 ברצף – מנגינה חגיגית
+function seq(freqs,step){freqs.forEach((f,i)=>tone(f,i*step,step*.95,"sine",.25));}
+const SCALE=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568];
+function sOk(n){
+  if(n>=10&&n%10===0){seq([523,659,784,1047,1319,1047,1319,1568],.12);return;}
+  if(n<=1){seq([523,659,784],.13);return;}
+  const k=Math.min(n+1,9),base=Math.min(n-1,3);
+  seq(SCALE.slice(base,base+k),Math.max(.07,.14-n*.008));
+}
+const sBad=()=>seq([440,392],.15);   // צליל רך – טעות לא מענישה
+function song(notes){
+  if(muted)return; try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  let t=AC.currentTime+.05;
+  notes.forEach(n=>{n[0].forEach((f,j)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=j?"sine":"triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    const v=j?.09:.2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]*.98);o.start(t);o.stop(t+n[1]);});t+=n[1];});
+  }catch(e){}
+}
+function sGrand(){   // מנגינת הסיום של חידוני ההלכה
+  const E4=330,G4=392,C5=523,D5=587,E5=659,F5=698,G5=784,A5=880,B5=988,C6=1047;
+  song([[[G4],.16],[[C5,E4],.16],[[E5,G4],.16],[[G5,C5],.38],[[E5,C5],.16],[[G5,E5],.5],
+        [[A5,F5],.16],[[G5,E5],.16],[[F5,D5],.16],[[E5,C5],.16],[[D5,B5/2],.16],[[E5,C5],.38],
+        [[G4],.14],[[C5],.14],[[E5],.14],[[G5],.14],[[C6,E5],.14],[[E5],.14],[[G5],.14],[[C6,G5],.3],
+        [[B5,G5],.16],[[C6,E5,G5,C5],1.4]]);
+}
+const sWin=()=>seq([523,659,784,1047,784,659],.14);
+
+// ---------- קונפטי ----------
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[];
+function fit(){cv.width=innerWidth;cv.height=innerHeight;} addEventListener("resize",fit); fit();
+function confetti(n=90){const cols=["#b8862b","#e2b75a","#7b2d26","#2e7d4f","#4a7bd0"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-10-3,c:pick(cols),r:Math.random()*6+3,l:120});
+  if(parts.length===n)requestAnimationFrame(loop);}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.r,p.r*.6);});
+  parts=parts.filter(p=>p.l>0&&p.y<innerHeight+20); if(parts.length)requestAnimationFrame(loop); else cx.clearRect(0,0,cv.width,cv.height);}
+
+
+// ---------- המשחק ----------
+const ROUND=10;
+const surname=n=>{const h=n.split(/\s+–\s+/)[0];const w=h.replace(/["״']/g,"").split(/\s+/);return w[w.length-1];};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short=n=>n.split(/\s+–\s+/)[0];
+const yImg=(k,cls)=>Y[k].ph?`<img class="${cls||""}" src="img/y/${k}.webp" alt="${esc(Y[k].n)}" loading="lazy">`:`<div class="box">${esc(Y[k].n.replace("ישיבת ",""))}</div>`;
+const rImg=(r,cls)=>r.ph?`<img class="${cls||""}" src="img/p/${r.id}.webp" alt="${esc(r.n)}" loading="lazy">`:`<div class="box">${esc(surname(r.n))}</div>`;
+const MODES=[
+ {key:"where",ic:"🏫",name:"באיזו ישיבה למד?",desc:"רואים את הרב – בוחרים את הישיבה שלו"},
+ {key:"who",ic:"👤",name:"מי למד כאן?",desc:"רואים את הישיבה – בוחרים מי מהרבנים למד בה"},
+];
+let S=null;
+$("modes").innerHTML=MODES.map((m,i)=>`<button class="mode" data-i="${i}"><span class="ic">${m.ic}</span><span><b>${m.name}</b><small>${m.desc}</small></span></button>`).join("");
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>start(MODES[+b.dataset.i]));
+function makeQ(r,mode){
+  if(mode.key==="where"){
+    const bad=new Set([r.y,...r.ex]);
+    const others=shuffle(Object.keys(Y).filter(k=>!bad.has(k))).slice(0,3);
+    return {r,opts:shuffle([{y:r.y,ok:1},...others.map(y=>({y,ok:0}))])};
+  }
+  // מי למד כאן – שלושה רבנים שלא למדו בישיבה הזאת (גם לא כ"עוד ישיבה")
+  const others=shuffle(R.filter(x=>x.y!==r.y&&!x.ex.includes(r.y))).slice(0,3);
+  return {r,opts:shuffle([{r,ok:1},...others.map(x=>({r:x,ok:0}))])};
+}
+function start(mode){
+  // בכל סיבוב רבנים שונים, ובמסלול "מי למד כאן" לא אותה ישיבה פעמיים
+  let pool=shuffle(R), chosen=[];
+  if(mode.key==="who"){const seen=new Set();for(const r of pool){if(!seen.has(r.y)){seen.add(r.y);chosen.push(r);}if(chosen.length>=ROUND)break;}}
+  else chosen=pool.slice(0,ROUND);
+  S={mode,qs:chosen.map(r=>makeQ(r,mode)),i:0,score:0,streak:0,right:0};
+  show("game");ask();
+}
+function ask(){
+  const q=S.qs[S.i],r=q.r;
+  $("qnum").textContent=`שאלה ${S.i+1} מתוך ${S.qs.length}`;
+  $("prog").style.width=(S.i/S.qs.length*100)+"%";
+  $("streak").innerHTML=S.streak>=2?`<span class="streak">🔥 ${S.streak} ברצף</span>`:"";
+  $("score").textContent=S.score;
+  $("praise").textContent="";$("praise").className="praise";$("fact").innerHTML="";$("next").classList.add("hidden");
+  if(S.mode.key==="where"){
+    $("q").innerHTML=`${rImg(r,"qimg")}<h2>באיזו ישיבה למד ${esc(short(r.n))} כשהיה בחור?</h2>`;
+    $("opts").innerHTML=q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${yImg(o.y)}<span class="nm">${esc(Y[o.y].n)}</span><span class="pl">${esc(Y[o.y].pl)}</span></button>`).join("");
+  }else{
+    const y=r.y;
+    $("q").innerHTML=`${yImg(y,"qimg y")}<h2>מי מהרבנים האלה למד ב${esc(Y[y].n)}?</h2><div class="hint">${esc(Y[y].pl)}</div>`;
+    $("opts").innerHTML=q.opts.map((o,k)=>`<button class="opt r" data-k="${k}">${rImg(o.r)}<span class="nm">${esc(short(o.r.n))}</span></button>`).join("");
+  }
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function answer(k){
+  const q=S.qs[S.i],o=q.opts[k];
+  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(q.opts[j].ok)b.classList.add("ok");});
+  if(o.ok){
+    S.streak++;S.right++;const pts=10+Math.min(S.streak-1,5)*2;S.score+=pts;
+    $("praise").textContent=pick(["נכון מאוד!","יפה! ידעת!","בדיוק!","כל הכבוד!","מצוין!"])+"  +"+pts;$("praise").className="praise g";
+    sStreak(S.streak); if(S.streak>=3&&S.streak%3===0)confetti(50);
+  }else{
+    document.querySelectorAll(".opt")[k].classList.add("bad");S.streak=0;
+    $("praise").textContent="לא נורא – עכשיו כבר תזכור!";$("praise").className="praise r";sBad();
+  }
+  $("score").textContent=S.score;
+  const r=q.r,y=Y[r.y];
+  $("fact").innerHTML=`<div class="card"><div class="row">${r.ph?`<img class="rp" src="img/p/${r.id}.webp" alt="">`:""}<div><h3>${esc(r.n)}</h3><p>🏫 ${esc(r.s)}</p></div></div>`+
+    (y.ph?`<img class="yp" src="img/y/${r.y}.webp" alt="${esc(y.n)}">`:"")+
+    `<p><b>${esc(y.n)}</b> · ${esc(y.pl)} – ${esc(y.f)}.</p>`+
+    `<a class="more" href="../../gedolim/r/${r.id}.html" target="_blank" rel="noopener">עוד סיפורים על ${esc(short(r.n))} ←</a></div>`;
+  $("next").classList.remove("hidden");$("next").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("next").onclick=()=>{S.i++;if(S.i<S.qs.length)ask();else finish();};
+function finish(){
+  $("prog").style.width="100%";
+  const n=S.qs.length,r=S.right,pct=r/n,stars=pct===1?3:pct>=.7?2:pct>=.4?1:0;
+  $("stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("final").textContent=`${S.score} נקודות`;
+  $("endmsg").textContent=`ענית נכון על ${r} מתוך ${n}. `+(stars===3?"מושלם! אתה מכיר את הישיבות של גדולי ישראל!":stars===2?"יפה מאוד! עוד סיבוב ותדע הכול.":"כדאי לעבור על הרשימה ולנסות שוב.");
+  show("end"); if(stars===3){sGrand();confetti(160);} else if(stars===2){sWin();confetti(110);} else sOk(3);
+}
+$("again").onclick=()=>start(S.mode);
+$("home").onclick=$("quit").onclick=()=>show("menu");
+$("toLearn").onclick=()=>{
+  const rows=[...R].sort((a,b)=>Y[a.y].n.localeCompare(Y[b.y].n,"he"));
+  $("ltable").innerHTML="<tr><th></th><th>הרב</th><th>הישיבה</th></tr>"+rows.map(r=>`<tr><td>${r.ph?`<img src="img/p/${r.id}.webp" alt="" loading="lazy">`:""}</td><td><a href="../../gedolim/r/${r.id}.html" target="_blank" rel="noopener">${esc(short(r.n))}</a></td><td>${esc(Y[r.y].n)}</td></tr>`).join("");
+  show("learn");
+};
+$("learnBack").onclick=()=>show("menu");
+// צליל לפי הרצף (כמו ב"מי חיבר – מקום המדינה"): עוד תו, גבוה יותר, בס מ-3, נצנוץ מ-4, תרועה ב-5, מנגינה ב-10
+function sStreak(n){
+  if(muted)return;
+  const M=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568,1760,2093];
+  if(n>=10&&n%5===0){sGrand();return;}
+  if(n===5){song([[[523,392],.11],[[659,523],.11],[[784,659],.11],[[1047,784,523],.22],[[784],.1],[[1047,784,659,523],.6]]);return;}
+  const len=Math.min(2+n,8),base=Math.min(n-1,6),step=Math.max(.065,.13-n*.008),notes=M.slice(base,base+len);
+  notes.forEach((f,i)=>{tone(f,i*step,step*1.1,"sine",.22);if(n>=3)tone(f/2,i*step,step*1.1,"triangle",.10);});
+  const end=notes.length*step;
+  if(n>=4)[2093,2637,3136].forEach((f,i)=>tone(f,end+i*.05,.25,"sine",.06));
+  if(n>=6)tone(notes[notes.length-1],end,.5,"triangle",.14);
+}
+</script>
+</body>
+</html>
